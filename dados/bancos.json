@@ -510,7 +510,6 @@
     ],
     "telefones": [
       { "numero": "08009412343", "descricao": "Atendimento (todas as regiões)" },
-      { "numero": "40001234", "descricao": "Atendimento (capitais e regiões metropolitanas)" },
       { "numero": "1123942208", "descricao": "Atendimento (São Paulo e região)" },
       { "numero": "3136030822", "descricao": "WhatsApp oficial" },
       { "numero": "08009400361", "descricao": "Ouvidoria" }
