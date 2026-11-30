@@ -105,7 +105,7 @@ Nada do conteúdo do usuário é persistido. O que existe:
 | Redis | `limite:bot:<AAAAMMDD>` → contador | expira em 24 h |
 | `dados/bancos.json` | base dedicada de instituições bancárias e de pagamento (domínios, telefones oficiais e códigos COMPE conferidos) | mantido à mão |
 | `dados/marcas.json` | base de referência de marcas (governo, entregas e lojas) | mantido à mão |
-| `dados/roteiros.json` | roteiros por tipo | revisão da equipe pendente (`revisado: false`) |
+| `dados/roteiros.json` | roteiros por tipo | revisado pela equipe (`revisado: true`) |
 | `dados/roteiros-acoes.json` | passos por ação informada pela pessoa | revisado pela equipe (`revisado: true`) |
 | `dados/roteiros-complementos.json` | passos adicionais por tipo de golpe | revisado pela equipe (`revisado: true`) |
 | `dados/openphish.json` | feed comunitário do OpenPhish (importado no bundle) | `npx tsx scripts/atualizar-openphish.ts` |

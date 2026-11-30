@@ -1,7 +1,7 @@
 [
   {
     "tipo": "falso_parente",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não faça o Pix.",
       "Ligue para o número antigo do seu parente e confirme com ele, por voz.",
@@ -17,7 +17,7 @@
   },
   {
     "tipo": "falsa_central",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não ligue para o número da mensagem.",
       "Se quiser confirmar, ligue para o banco pelo número do verso do seu cartão ou abra o aplicativo do banco.",
@@ -32,7 +32,7 @@
   },
   {
     "tipo": "taxa_entrega",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não pague a taxa e não clique no link.",
       "Confira a entrega só pelo site ou aplicativo oficial da loja ou dos Correios, digitando o endereço você mesmo.",
@@ -47,7 +47,7 @@
   },
   {
     "tipo": "boleto_adulterado",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não pague este boleto ainda.",
       "Peça a segunda via direto no site ou aplicativo oficial de quem cobra, ou ligue para o número que está na sua conta ou contrato.",
@@ -62,7 +62,7 @@
   },
   {
     "tipo": "governo_falso",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não clique no link e não pague nenhuma taxa.",
       "O governo não cobra taxa para liberar dinheiro ou benefício.",
@@ -77,7 +77,7 @@
   },
   {
     "tipo": "outro",
-    "revisado": false,
+    "revisado": true,
     "antes": [
       "Não faça nenhum Pix nem pagamento por enquanto.",
       "Não clique em links da mensagem.",
