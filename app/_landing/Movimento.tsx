@@ -44,6 +44,7 @@ export function Movimento() {
       .fromTo("[data-linhas] .linha", { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 })
       .fromTo("[data-hero-item]", { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06 }, 0.2)
       .fromTo(".hero-celular .celular", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0.3)
+      .fromTo(".hero-foto", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 }, 0.45)
       .fromTo("[data-bolha]", { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.1 }, 0.5)
       .fromTo("[data-hero-veredito]", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.7);
 
@@ -52,6 +53,15 @@ export function Movimento() {
     gsap.to(".hero-texto", { y: () => innerHeight * -0.18, autoAlpha: 0.25, ease: "none", scrollTrigger: saida });
     gsap.to("[data-hero-veredito]", { yPercent: -45, ease: "none", scrollTrigger: saida });
     gsap.to(".hero-celular .celular", { scale: 1.05, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-foto-a", { yPercent: -25, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-foto-b", { yPercent: -45, ease: "none", scrollTrigger: saida });
+
+    // Faixa da pressa: começa recolhida, com cantos, e abre até a borda da tela.
+    gsap.fromTo(
+      ".foto-sangra",
+      { clipPath: "inset(0% 9% 0% 9% round 24px)" },
+      { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: "[data-sangra]", start: "top bottom", end: "top 15%", scrub: 1 } },
+    );
 
     // Revelações soltas e em grupo.
     for (const el of $("[data-revela]")) {
@@ -79,6 +89,22 @@ export function Movimento() {
         $(".palavra", el),
         { y: 0, yPercent: 110 },
         { yPercent: 0, ...ENTRADA, stagger: 0.05, scrollTrigger: { trigger: el, start: GATILHO, once: true } },
+      );
+    }
+
+    // Fotos: abrem de baixo para cima e a imagem anda mais devagar que a página.
+    for (const foto of $("[data-foto]")) {
+      gsap.fromTo(
+        foto,
+        { clipPath: "inset(100% 0% 0% 0% round 1.25rem)" },
+        { clipPath: "inset(0% 0% 0% 0% round 1.25rem)", duration: 1.2, ease: "power4.out", clearProps: "clipPath", scrollTrigger: { trigger: foto, start: GATILHO, once: true } },
+      );
+    }
+    for (const camada of $("[data-foto-camada], [data-fundo-camada]")) {
+      gsap.fromTo(
+        camada,
+        { yPercent: -6 },
+        { yPercent: 6, ease: "none", scrollTrigger: { trigger: camada.parentElement, start: "top bottom", end: "bottom top", scrub: 1.2 } },
       );
     }
 

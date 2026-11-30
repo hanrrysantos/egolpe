@@ -18,7 +18,7 @@
   --raio: 1.25rem;
   --largura: 86rem;
   --titulo: var(--fonte-titulo), system-ui, sans-serif;
-  --texto: var(--fonte-texto), system-ui, sans-serif;
+  --texto: "General Sans", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
@@ -88,8 +88,8 @@ h2,
 h3 {
   font-family: var(--titulo);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  line-height: 1.02;
+  letter-spacing: 0;
   margin: 0;
   text-wrap: balance;
 }
@@ -145,12 +145,13 @@ a {
   margin-inline: auto;
 }
 
+/* Folga em cima e embaixo para acentos (É) e descendentes não serem cortados pela máscara. */
 .mascara {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-block: 0.16em 0.08em;
+  margin-block: -0.16em -0.08em;
 }
 
 .linha,
@@ -245,7 +246,7 @@ a {
 
 .marca {
   font: 400 1.75rem/1 var(--titulo);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   word-spacing: 0.12em;
   text-decoration: none;
 }
@@ -395,7 +396,7 @@ a {
 
 .hero h1 {
   font-size: clamp(2.9rem, 1rem + 6.6vw, 7.6rem);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 0.95;
   margin: 1.25rem 0;
 }
@@ -411,7 +412,7 @@ a {
 }
 
 .hero h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--golpe);
 }
 
@@ -608,7 +609,7 @@ a {
 
 .numero {
   font: 400 clamp(2.2rem, 1.4rem + 3.6vw, 5rem) / 1 var(--titulo);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -631,7 +632,7 @@ a {
 .numeros li:first-child .numero {
   color: var(--golpe);
   font-size: clamp(3rem, 0.5rem + 10vw, 11rem);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   white-space: normal;
 }
 
@@ -663,8 +664,8 @@ a {
   display: flex;
   gap: 3rem;
   width: max-content;
-  font: italic 400 clamp(1.8rem, 1rem + 3vw, 3.4rem) / 1.1 var(--titulo);
-  letter-spacing: -0.02em;
+  font: 400 clamp(1.8rem, 1rem + 3vw, 3.4rem) / 1.1 var(--titulo);
+  letter-spacing: 0;
   color: var(--grafite);
 }
 
@@ -681,7 +682,7 @@ a {
 
 .destaque {
   font: 400 clamp(1.8rem, 1.2rem + 2vw, 2.8rem) / 1.1 var(--titulo);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 0;
 }
 
@@ -860,7 +861,7 @@ a {
 .selo-final {
   margin: 4rem 0 0;
   font: 400 clamp(1.5rem, 1rem + 1.6vw, 2.3rem) / 1.2 var(--titulo);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   max-width: 30ch;
 }
 
@@ -1030,9 +1031,18 @@ a {
 /* ---------- Já caiu ---------- */
 .caiu {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+  grid-template-columns: minmax(16rem, 26rem) 1fr;
+  gap: clamp(2.5rem, 6vw, 6rem);
   align-items: center;
+}
+
+.caiu .roteiro {
+  margin-top: 2rem;
+}
+
+.caiu > .foto {
+  width: 100%;
+  max-width: 26rem;
 }
 
 .roteiro {
@@ -1088,7 +1098,7 @@ a {
   display: block;
   margin-bottom: 1.5rem;
   font: 400 clamp(4.5rem, 3rem + 5vw, 8rem) / 0.9 var(--titulo);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--golpe);
 }
 
@@ -1103,7 +1113,8 @@ a {
 
 /* ---------- Famílias ---------- */
 .familias-caixa {
-  padding: clamp(2.5rem, 6vw, 5.5rem);
+  --pad: clamp(2.5rem, 6vw, 5.5rem);
+  padding: var(--pad);
   border-radius: calc(var(--raio) * 2);
   background: var(--acao);
   color: var(--acao-texto);
@@ -1174,8 +1185,8 @@ a {
 
 .rodape-marca {
   margin: 0 auto 3.5rem;
-  font: 400 min(23vw, 27rem) / 0.9 var(--titulo);
-  letter-spacing: -0.02em;
+  font: 400 min(calc((100vw - 2.5rem - 4vw) / 3.6), 23.8rem) / 0.9 var(--titulo);
+  letter-spacing: 0;
   word-spacing: 0.12em;
   white-space: nowrap;
   color: var(--tinta);
@@ -1201,8 +1212,196 @@ a {
   align-items: center;
 }
 
+/* ---------- Fotos: um só tratamento para todas ---------- */
+.foto {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--papel-2);
+}
+
+.foto-16x9 {
+  aspect-ratio: 16 / 9;
+}
+
+/* Legenda editorial em mono sobre a foto. */
+.foto-legenda {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 1;
+  max-width: calc(100% - 2rem);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 17 22 / 0.65);
+  backdrop-filter: blur(6px);
+  color: #f4f1ea;
+  font: 500 0.72rem/1.35 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hero: colagem com duas fotos em volta do celular. */
+.hero-foto {
+  position: absolute;
+  width: 15rem;
+  box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.55);
+}
+
+.hero-foto-a {
+  right: calc(100% + 2.5rem);
+  top: 5rem;
+  rotate: -4deg;
+}
+
+.hero-foto-b {
+  left: calc(100% + 2.5rem);
+  top: -1.5rem;
+  width: 13.5rem;
+  rotate: 3deg;
+}
+
+@media (max-width: 1100px) {
+  .hero-foto {
+    display: none;
+  }
+}
+
+/* Faixa de ponta a ponta que abre com a rolagem. */
+.sangra {
+  margin-bottom: 3rem;
+}
+
+.foto-sangra {
+  aspect-ratio: auto;
+  height: min(56.25vw, 88svh);
+  border-radius: 0;
+}
+
+.foto-sangra .foto-legenda {
+  left: max(1.25rem, 4vw);
+  bottom: 1.5rem;
+}
+
+/* Cartões de golpe com foto no topo. */
+.golpes li {
+  overflow: hidden;
+}
+
+.golpe-foto {
+  flex: none;
+  margin: -1.75rem -1.75rem 1.25rem;
+  border-radius: 0;
+}
+
+.golpes li:first-child .golpe-foto {
+  aspect-ratio: auto;
+  flex: 1 1 auto;
+  min-height: 16rem;
+}
+
+.golpe-foto .foto-camada {
+  transition: scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.golpes li:hover .golpe-foto .foto-camada {
+  scale: 1.05;
+}
+
+.foto-4x5 {
+  aspect-ratio: 4 / 5;
+}
+
+/* Camada maior que a moldura para o parallax não mostrar borda. */
+.foto-camada,
+.final-fundo-camada {
+  position: absolute;
+  inset: -8% 0;
+}
+
+.foto img,
+.final-fundo img {
+  /* Se a imagem falhar, o texto alternativo não aparece escrito sobre a página. */
+  color: transparent;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08) sepia(0.18);
+}
+
+.foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(14 17 22 / 0.12);
+  pointer-events: none;
+}
+
+.com-foto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+
+.com-foto .titulo-grande {
+  margin-bottom: 0;
+}
+
+.familias-caixa.com-foto {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+/* No desktop, a foto das famílias escapa do bloco azul em cima e embaixo. */
+@media (min-width: 861px) {
+  .familias-caixa .foto {
+    align-self: stretch;
+    aspect-ratio: auto;
+    /* Passa o espaçamento interno do bloco e sai 3rem para fora, em cima e embaixo. */
+    min-height: calc(100% + 2 * (var(--pad) + 3rem));
+    margin-block: calc(-1 * (var(--pad) + 3rem));
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.5);
+  }
+}
+
+.familias-caixa .titulo-grande {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 860px) {
+  .com-foto {
+    grid-template-columns: 1fr;
+  }
+
+  .com-foto .foto-4x5 {
+    max-width: 26rem;
+  }
+}
+
+.final {
+  position: relative;
+  overflow: hidden;
+}
+
+.final > .largura {
+  position: relative;
+}
+
+.final-fundo {
+  position: absolute;
+  inset: 0;
+}
+
+.final-fundo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(7 9 12 / 0.55), rgb(7 9 12 / 0.85));
+}
+
 /* ---------- Estado inicial das animações (só com JS e sem "reduzir movimento") ---------- */
-html.has-motion :is([data-hero-item], [data-hero-veredito], [data-bolha], [data-revela], [data-item], .hero-celular .celular) {
+html.has-motion :is([data-hero-item], [data-hero-veredito], [data-bolha], [data-revela], [data-item], .hero-celular .celular, .hero-foto) {
   visibility: hidden;
 }
 
