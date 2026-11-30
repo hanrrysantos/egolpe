@@ -80,7 +80,8 @@ falso_parente, falsa_central, taxa_entrega, boleto_adulterado, governo_falso; "o
 - "evidencia" é uma CÓPIA EXATA de um destes: um item de extracao.trechos, de extracao.urgencia, extracao.valor, um link, chave Pix, telefone ou linha digitável da extração, ou a "descricao" de uma evidência com resultado "alerta" ou "confirmacao". Não parafraseie, não junte dois itens, não invente. Motivo sem evidência copiada será descartado.
 - Copie links, chaves Pix, telefones, linhas digitáveis e "descricao" de evidências INTEIROS. De um trecho da mensagem, pode copiar só uma parte, com pelo menos duas palavras.
 - "texto" explica o motivo para uma pessoa idosa: português do Brasil, frase curta, tom calmo, sem culpar nem assustar. Sem jargão técnico: diga "site" e não "domínio", "endereço do site" e não "URL", "pagamento" e não "transação".
-- Não afirme nada que as evidências não mostrem.
+- Não afirme nada que as evidências não mostrem. Não conclua quem receberá um Pix apenas pela chave, nem que um valor é alto, nem que um link é oficial apenas porque aparece na mensagem.
+- O código reescreve o texto exibido a partir da evidência citada para evitar afirmações extras. Escolha uma evidência que explique de fato o motivo; se não houver, não inclua esse motivo.
 - Não escreva o que a pessoa deve fazer: os passos vêm de um roteiro fixo, escolhido pelo tipo.`;
 
 /** Campos das evidências que vão para o modelo (sem `detalhes`, que é para testes e depuração). */

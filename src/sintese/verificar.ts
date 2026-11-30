@@ -68,6 +68,36 @@ export function evidenciaSustentada(evidencia: string, fontes: FontesDeEvidencia
 }
 
 /**
+ * O texto livre do modelo pode acrescentar um fato que a citação não demonstra.
+ * A explicação exibida é montada de dados conferidos: descrição de sinal ou
+ * categoria objetiva do item citado. Nos demais casos, mostra a própria fala.
+ */
+export function textoSustentado(evidencia: string, extracao: Extracao, evidencias: Evidencia[]): string {
+  const ev = normalizar(evidencia);
+  const sinal = evidencias.find((e) =>
+    (e.resultado === "alerta" || e.resultado === "confirmacao") &&
+    (contemFonteInteira(ev, normalizar(e.descricao)) ||
+      (normalizar(e.descricao).includes(ev) && ev.length >= normalizar(e.descricao).length * COBERTURA_MIN_SINAL)),
+  );
+  if (sinal) return `${sinal.descricao.charAt(0).toUpperCase()}${sinal.descricao.slice(1).replace(/[.!?]+$/, "")}.`;
+
+  if (extracao.links.some((l) => normalizar(l) === ev)) return "A mensagem traz este link.";
+  if (extracao.linhasDigitaveis.some((l) => normalizar(l) === ev)) return "A mensagem traz este boleto.";
+  if (extracao.chavesPix.some((c) => normalizar(c.valor) === ev)) {
+    return extracao.pedeDinheiro ? "A mensagem pede um Pix para esta chave." : "A mensagem menciona esta chave Pix.";
+  }
+  const telefone = extracao.telefones.find((t) => normalizar(t.numero) === ev);
+  if (telefone) return telefone.contexto === "ligar_para" ? "A mensagem pede contato neste número." : "A mensagem menciona este número.";
+  if (extracao.valor && normalizar(extracao.valor) === ev) return "A mensagem menciona este valor.";
+  if (extracao.remetente?.trocouDeNumero && /troquei de n[uú]mero|trocou de n[uú]mero|n[uú]mero novo/i.test(evidencia)) {
+    return "A mensagem diz que a pessoa trocou de número.";
+  }
+  if (extracao.pedeDinheiro && /\bpix\b/i.test(evidencia)) return "A mensagem pede um Pix.";
+  const citado = evidencia.length > 220 ? `${evidencia.slice(0, 217)}…` : evidencia;
+  return `A mensagem diz: “${citado}”.`;
+}
+
+/**
  * Verificação em código da saída do modelo (antes de `aplicarGuardas`, que o núcleo roda depois):
  * - descarta motivos cuja evidência não está na extração nem nas descrições de alerta/confirmação;
  * - no máximo 4 motivos;
@@ -78,6 +108,7 @@ export function verificarSintese(saida: SinteseModelo, extracao: Extracao, evide
   let motivos: Motivo[] = saida.motivos
     .map((m) => ({ texto: m.texto.trim().slice(0, MAX_TEXTO_MOTIVO), evidencia: m.evidencia.trim() }))
     .filter((m) => m.texto !== "" && evidenciaSustentada(m.evidencia, fontes))
+    .map((m) => ({ texto: textoSustentado(m.evidencia, extracao, evidencias), evidencia: m.evidencia }))
     .slice(0, MAX_MOTIVOS);
 
   let nivel = saida.nivel;
