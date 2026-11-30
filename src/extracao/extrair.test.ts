@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
-import { extrair, hostNoTexto } from "./extrair";
+import { extrair, hostNoTexto, manterSoOQueEstaNoTexto } from "./extrair";
 import { ErroModelo, neutralizarDelimitadores } from "./modelo";
 import { clienteFalso, extracaoModeloVazia } from "./teste-cliente";
 import type { Entrada } from "@/src/nucleo/tipos";
@@ -37,6 +37,14 @@ function textoDoUsuario(p: Params): string {
 const deps = (cliente: Anthropic) => ({ cliente, modelo: "claude-haiku-5-5" as const });
 
 describe("extrair", () => {
+  it("preserva a negação da frase mesmo quando o modelo extrai só 'faça Pix'", () => {
+    const r = manterSoOQueEstaNoTexto({
+      links: [], chavesPix: [], linhasDigitaveis: [], telefones: [], pedeDinheiro: false,
+      pedeDadosSensiveis: false, urgencia: [], trechos: ["faça Pix"],
+      tipoProvavel: "outro", tentativaDeManipulacao: false,
+    }, "Pague o boleto; não faça Pix. Depois confira o recibo.");
+    expect(r.trechos).toEqual(["Pague o boleto; não faça Pix."]);
+  });
   it("converte a saída válida do modelo em Extracao", async () => {
     const { cliente, create } = clienteFalso({ corpo: saidaParente });
     const r = await extrair({ texto: MSG_PARENTE, imagens: [] }, deps(cliente));
@@ -45,7 +53,10 @@ describe("extrair", () => {
     expect(r.valor).toBe("R$ 1.850,00");
     expect(r.pedeDinheiro).toBe(true);
     expect(r.chavesPix).toEqual([{ valor: "1b2c3d4e-0000-4abc-8def-1234567890ab", tipo: "aleatoria" }]);
-    expect(r.trechos).toEqual(["troquei de número", "faz um Pix de R$ 1.850,00"]);
+    expect(r.trechos).toEqual([
+      "Oi mãe, troquei de número.",
+      "Preciso pagar um boleto hoje, faz um Pix de R$ 1.850,00 pra chave 1b2c3d4e-0000-4abc-8def-1234567890ab",
+    ]);
     expect(r.tipoProvavel).toBe("falso_parente");
 
     const p = parametros(create);
@@ -163,7 +174,7 @@ describe("extrair", () => {
     const r = await extrair({ texto: "Ganhou! Acesse falso-premio.test/a hoje", imagens: [] }, deps(cliente));
     expect(r.links).toEqual(["falso-premio.test/a"]);
     expect(r.telefones).toEqual([]);
-    expect(r.trechos).toEqual(["acesse falso-premio.test/a"]);
+    expect(r.trechos).toEqual(["Acesse falso-premio.test/a hoje"]);
     expect(r.valor).toBeUndefined();
   });
 
