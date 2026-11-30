@@ -9,8 +9,8 @@
       "Não salve o número novo até ter certeza de quem é."
     ],
     "depois": [
-      "Ligue agora para o seu banco pelo número do verso do cartão.",
-      "Diga que caiu num golpe e peça a devolução do Pix pelo MED (Mecanismo Especial de Devolução). Quanto mais rápido, maior a chance.",
+      "Fale agora com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial.",
+      "Diga que fez um Pix por suspeita de golpe e peça a devolução pelo MED (Mecanismo Especial de Devolução). Quanto mais rápido, maior a chance.",
       "Registre um boletim de ocorrência. Dá para fazer pela internet, na delegacia virtual do seu estado.",
       "Avise o seu parente e a família: o golpista pode tentar com outras pessoas."
     ]
@@ -24,9 +24,9 @@
       "O banco nunca pede senha, código por SMS nem que você transfira dinheiro para uma \"conta segura\"."
     ],
     "depois": [
-      "Desligue e ligue para o seu banco pelo número do verso do cartão.",
+      "Desligue. Depois fale com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial.",
       "Se passou senha ou código, peça o bloqueio do cartão e da conta e troque as senhas.",
-      "Se fez Pix ou transferência, peça a devolução pelo MED (Mecanismo Especial de Devolução).",
+      "Se fez Pix, peça a devolução pelo MED (Mecanismo Especial de Devolução). Se fez outra transferência, pergunte ao banco o que pode ser feito.",
       "Registre um boletim de ocorrência, pela internet, na delegacia virtual do seu estado."
     ]
   },
@@ -39,7 +39,7 @@
       "Os Correios não cobram taxa por SMS ou WhatsApp."
     ],
     "depois": [
-      "Se pagou com cartão, ligue para o banco pelo número do verso do cartão e peça o bloqueio e a contestação da compra.",
+      "Se pagou com cartão, fale com o banco pelo número do verso do cartão ou pelo aplicativo oficial e peça o bloqueio do cartão e o cancelamento da compra.",
       "Se pagou por Pix, peça ao banco a devolução pelo MED (Mecanismo Especial de Devolução).",
       "Se digitou senha ou dados do cartão no site, troque a senha e bloqueie o cartão.",
       "Registre um boletim de ocorrência, pela internet, na delegacia virtual do seu estado."
@@ -54,8 +54,8 @@
       "Antes de pagar, confira se o nome de quem vai receber, no aplicativo do banco, é o da empresa certa."
     ],
     "depois": [
-      "Ligue para o seu banco pelo número do verso do cartão e conte o que aconteceu. Peça para tentar cancelar ou recuperar o pagamento.",
-      "Avise a empresa que você queria pagar, pelo canal oficial dela.",
+      "Fale com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e conte o que aconteceu. Peça para tentar cancelar ou recuperar o pagamento.",
+      "Avise a empresa que você queria pagar, pelo site, aplicativo ou telefone que está na sua conta ou contrato.",
       "Guarde o boleto e o comprovante.",
       "Registre um boletim de ocorrência, pela internet, na delegacia virtual do seu estado."
     ]
@@ -69,7 +69,7 @@
       "Para consultar valores a receber ou benefícios, entre você mesmo no site gov.br ou no aplicativo oficial (Meu INSS, por exemplo)."
     ],
     "depois": [
-      "Se pagou alguma taxa por Pix, ligue para o seu banco pelo número do verso do cartão e peça a devolução pelo MED (Mecanismo Especial de Devolução).",
+      "Se pagou alguma taxa por Pix, fale com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e peça a devolução pelo MED (Mecanismo Especial de Devolução).",
       "Se digitou a senha do gov.br, troque a senha agora pelo site ou aplicativo oficial.",
       "Se passou dados do cartão, peça ao banco o bloqueio do cartão.",
       "Registre um boletim de ocorrência, pela internet, na delegacia virtual do seu estado."
@@ -84,7 +84,7 @@
       "Confirme a história com a pessoa ou empresa por outro caminho: ligue para um número que você já conhece."
     ],
     "depois": [
-      "Ligue para o seu banco pelo número do verso do cartão e conte o que aconteceu.",
+      "Fale com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e conte o que aconteceu.",
       "Se fez Pix, peça a devolução pelo MED (Mecanismo Especial de Devolução).",
       "Se digitou alguma senha, troque essa senha agora.",
       "Registre um boletim de ocorrência, pela internet, na delegacia virtual do seu estado."
