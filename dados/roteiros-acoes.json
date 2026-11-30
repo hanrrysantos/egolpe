@@ -1,0 +1,46 @@
+{
+  "pix": {
+    "revisado": false,
+    "passos": [
+      "Ligue agora para o seu banco pelo número do verso do cartão ou use o aplicativo oficial.",
+      "Diga que fez um Pix por suspeita de golpe e peça a abertura do MED (Mecanismo Especial de Devolução). O banco vai avaliar o pedido.",
+      "Guarde o comprovante do Pix e as mensagens relacionadas.",
+      "Registre um boletim de ocorrência na delegacia virtual do seu estado ou presencialmente."
+    ]
+  },
+  "boleto": {
+    "revisado": false,
+    "passos": [
+      "Ligue agora para o seu banco pelo número do verso do cartão e explique que pode ter pago um boleto falso.",
+      "Pergunte ao banco se ainda é possível cancelar ou recuperar o pagamento.",
+      "Avise a empresa que você pretendia pagar, usando o site, aplicativo ou telefone oficial dela.",
+      "Guarde o boleto e o comprovante e registre um boletim de ocorrência."
+    ]
+  },
+  "outro_pagamento": {
+    "revisado": false,
+    "passos": [
+      "Entre em contato agora com o banco ou serviço usado no pagamento, por um canal oficial.",
+      "Explique como pagou e pergunte quais medidas de contestação ou bloqueio estão disponíveis.",
+      "Guarde o comprovante e as mensagens relacionadas.",
+      "Se houve prejuízo, registre um boletim de ocorrência."
+    ]
+  },
+  "so_cliquei": {
+    "revisado": false,
+    "passos": [
+      "Feche a página e não digite senha, código de verificação nem dados do cartão nela.",
+      "Se baixou algum arquivo, não o abra. Peça ajuda a uma pessoa de confiança para verificar o aparelho.",
+      "Se informou algum dado na página, escolha a opção ‘Informei senha, código ou dados’ abaixo."
+    ]
+  },
+  "informei_dados": {
+    "revisado": false,
+    "passos": [
+      "Não use o link da mensagem novamente. Abra você mesmo o aplicativo ou site oficial da conta afetada.",
+      "Se informou senha, troque-a agora. Se usa a mesma senha em outros lugares, troque-a neles também.",
+      "Se informou dados do cartão ou um código de verificação, contate o banco pelo número do verso do cartão e peça orientação e bloqueio, se necessário.",
+      "Se houve pagamento ou acesso indevido, guarde as mensagens e registre um boletim de ocorrência."
+    ]
+  }
+}
