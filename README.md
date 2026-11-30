@@ -69,8 +69,8 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 1. **A pessoa envia** o que recebeu: texto colado, print da conversa ou link. Se a pessoa mandar um áudio, o bot explica que, por enquanto, só entende texto e print.
 2. **O bot extrai** do conteúdo o que importa: links, chaves Pix, linha digitável de boleto, telefones e quem a mensagem diz ser.
 3. **O bot verifica fatos** que um chatbot comum não verifica:
-   - idade do domínio e semelhança com sites de bancos, governo e lojas conhecidas (base de referência ainda em conferência);
-   - se o telefone para "ligar para a central" consta na base oficial conferida; a base atual ainda não contém telefones cadastrados;
+   - idade do domínio e semelhança com sites de bancos, governo e lojas conhecidas (base local com **32 instituições bancárias e de pagamento** conferidas — domínios, telefones oficiais e códigos de compensação — além das marcas de governo, entregas e lojas; plataformas onde terceiros podem criar links de cobrança nunca recebem confirmação automática de link);
+   - se o telefone para "ligar para a central" é o número oficial do banco (validado localmente na base bancária);
    - destino real de links encurtados;
    - presença em listas públicas de phishing;
    - no boleto, se o banco codificado na linha digitável bate com o emissor alegado.
@@ -151,8 +151,8 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 | Backend e site | Next.js (landing page + webhook do Telegram) | ✅ Decidido |
 | Modelo multimodal | Claude Haiku 5.5 vs. Claude Sonnet 5.5, comparados no conjunto de avaliação | ✅ Candidatos definidos |
 | Transcrição de áudio | Fora do MVP | ➡️ Próximo passo |
-| Consulta de domínios | RDAP (Registro.br para `.br`; bootstrap da IANA para as demais terminações) | ✅ Decidido |
-| Listas de phishing | Google Safe Browsing (principal) + feed comunitário do OpenPhish (consulta local) | ✅ Decidido; feed local ainda vazio _(conferir termos de uso)_ |
+| Consulta de domínios | RDAP (Registro.br para `.br`; bootstrap da IANA para as demais terminações), dispensado para domínios oficiais conferidos na base local | ✅ Decidido |
+| Listas de phishing | Google Safe Browsing (principal) + feed comunitário do OpenPhish em `dados/openphish.json` (mantido vazio no repositório; baixado via `npm run atualizar-openphish` após conferência dos termos) | ✅ Decidido _(conferir termos de uso)_ |
 | Hospedagem | Vercel, plano gratuito (conferir limite de tempo por requisição) | ✅ Decidido |
 | Limite de análises por usuário | Upstash Redis, plano gratuito (só ID do usuário e contador) | ✅ Decidido |
 
@@ -185,11 +185,12 @@ O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensa
 # Node 20+
 npm install
 cp .env.example .env   # preencha as chaves
-npm run dev            # landing e webhook em http://localhost:3000
-npm test               # testes, sem rede
-npm run typecheck      # checagem de tipos
-npm run build          # build de produção
-npm run avaliar        # avaliação (chama a API do Claude; gasta cota)
+npm run dev                 # landing e webhook em http://localhost:3000
+npm test                    # testes, sem rede
+npm run typecheck           # checagem de tipos
+npm run build               # build de produção
+npm run atualizar-openphish # atualiza o feed local do OpenPhish
+npm run avaliar             # avaliação (chama a API do Claude; gasta cota)
 ```
 
 ## Equipe

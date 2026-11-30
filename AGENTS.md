@@ -112,7 +112,7 @@ Regras:
 - Conteúdo voltado ao usuário e documentação: português do Brasil.
 - Código: TypeScript estrito; identificadores em português (`analisar`, `Evidencia`), sem acentos nos nomes; dados de usuário nunca em `console.log` (use `src/nucleo/log.ts`). Import absoluto com `@/` a partir da raiz.
 - Sinais determinísticos precisam de testes unitários com casos positivos e negativos.
-- Comandos (Node 20+): `npm install`, `npm run dev` (Next.js local), `npm test` (Vitest, sem rede), `npm run typecheck` (tsc), `npm run build`, `npm run avaliar` (avaliação; chama a API paga). Mantenha esta lista igual à seção "Rodando localmente" do README.
+- Comandos (Node 20+): `npm install`, `npm run dev` (Next.js local), `npm test` (Vitest, sem rede), `npm run typecheck` (tsc), `npm run build`, `npm run atualizar-openphish` (atualiza feed local do OpenPhish), `npm run avaliar` (avaliação; chama a API paga). Mantenha esta lista igual à seção "Rodando localmente" do README.
 - Git: branches a partir de `main`; não commite direto em `main`.
 - Mensagens de commit seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `tipo(escopo opcional): descrição`, com a descrição em português, no imperativo e em minúsculas (ex.: `feat(sinais): adiciona consulta RDAP`, `fix(telegram): trata mensagem sem texto`, `docs: atualiza stack no README`). Tipos: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `style`, `build`. Mudança incompatível: `!` após o tipo e rodapé `BREAKING CHANGE:`.
 - Não adicione linhas de atribuição a ferramentas de IA (`Co-Authored-By`, "Generated with...") em commits ou PRs.

@@ -16,6 +16,7 @@ flowchart LR
   N --> G[src/nucleo/guardas.ts]
   G -->|o_que_fazer| RT[(dados/roteiros.json)]
   A -->|ação escolhida| RA[(dados/roteiros-acoes.json)]
+  S --> B[(dados/bancos.json)]
   S --> M[(dados/marcas.json)]
   S --> X[RDAP · Safe Browsing · OpenPhish · encurtadores]
   N -->|Veredito| A
@@ -65,13 +66,13 @@ sequenceDiagram
 | `Sinal` | Interface de cada verificação: `verificar(extracao, ctx)`, nunca lança | sinais | `verificarSinais` |
 | `ResultadoSintese` | Nível, tipo e motivos escolhidos pelo modelo | síntese | guardas |
 | `Veredito` | Contrato com os adaptadores (`nivel`, `tipo`, `motivos`, `o_que_fazer`) | guardas | adaptadores |
-| `Marca` | Domínios oficiais, nome popular, palavras-chave, telefones, código do banco | `dados/marcas.json` | sinais |
+| `Marca` | Domínios oficiais, nome popular, palavras-chave, telefones, códigos do banco (`codigoBanco`, `codigosBanco`), `hospedaTerceiros` | `dados/bancos.json` e `dados/marcas.json` | sinais |
 | `Roteiro` | Passos `antes` e `depois` por tipo de golpe | `dados/roteiros.json` | guardas, adaptador |
 | `CasoDeAvaliacao` | Caso sintético com nível e tipo esperados | `avaliacao/casos.json` | `avaliacao/rodar.ts` |
 
 ### Decisões
 
-- **`sem_resultado` ≠ `neutro` ≠ `confirmacao`.** Só `confirmacao` pode apoiar 🟢. `neutro` (ex.: não está no Safe Browsing) não é evidência de segurança. `sem_resultado` (RDAP fora do ar) não sustenta nada.
+- **`sem_resultado` ≠ `neutro` ≠ `confirmacao`.** Só `confirmacao` pode apoiar 🟢. `neutro` (ex.: não está no Safe Browsing) não é evidência de segurança. `sem_resultado` (RDAP fora do ar) não sustenta nada. Domínios em `Marca.dominiosNaoConferidos` evitam falso alerta de imitação mas nunca geram `confirmacao`; marcas com `Marca.somenteHostExato` (como `govbr`) só confirmam os hosts exatos listados.
 - **A síntese não escreve `o_que_fazer`.** Ela devolve `ResultadoSintese`; o núcleo copia `Roteiro.antes` do tipo escolhido (`src/nucleo/guardas.ts`).
 - **Guardas em código, depois do modelo** (`aplicarGuardas`): motivo sem evidência é descartado; 🟢 com qualquer `alerta` vira 🟡; 🔴/🟡 sem motivo vira 🟡 com motivo genérico; 🟢 sempre tem tipo `nenhum`.
 - **Falha nunca vira 🟢.** Erro, timeout ou recusa em qualquer etapa → `vereditoDeFalha()` (🟡 + orientação básica). `analisar()` nunca lança.
@@ -102,7 +103,8 @@ Nada do conteúdo do usuário é persistido. O que existe:
 |---|---|---|
 | Redis | `limite:u:<idTelegram>:<AAAAMMDDHH>` → contador | expira em 1 h |
 | Redis | `limite:bot:<AAAAMMDD>` → contador | expira em 24 h |
-| `dados/marcas.json` | base de referência de marcas | mantido à mão |
+| `dados/bancos.json` | base dedicada de instituições bancárias e de pagamento (domínios, telefones oficiais e códigos COMPE conferidos) | mantido à mão |
+| `dados/marcas.json` | base de referência de marcas (governo, entregas e lojas) | mantido à mão |
 | `dados/roteiros.json` | roteiros por tipo | revisão da equipe pendente (`revisado: false`) |
 | `dados/roteiros-acoes.json` | passos por ação informada pela pessoa | revisão da equipe pendente (`revisado: false`) |
 | `dados/roteiros-complementos.json` | passos adicionais por tipo de golpe | revisão da equipe pendente (`revisado: false`) |
@@ -116,6 +118,6 @@ Nada do conteúdo do usuário é persistido. O que existe:
 | orquestrador | `src/nucleo/**`, `docs/**`, configuração do projeto, README, AGENTS.md |
 | `telegram` | `app/api/telegram/**`, `src/canais/telegram/**`, `src/limite/**`, `scripts/configurar-webhook.ts`, `.env.example` |
 | `extracao-sintese` | `src/extracao/**`, `src/sintese/**`, `scripts/analisar-exemplo.ts` |
-| `sinais` | `src/sinais/**`, `dados/marcas.json`, `dados/openphish.json`, `scripts/atualizar-openphish.ts` |
+| `sinais` | `src/sinais/**`, `dados/bancos.json`, `dados/marcas.json`, `dados/openphish.json`, `scripts/atualizar-openphish.ts` |
 | `avaliacao` | `avaliacao/**` |
 | interface e experiência (equipe) | `dados/roteiros.json`, `dados/roteiros-acoes.json`, `dados/roteiros-complementos.json`, `app/page.tsx` e estilos da landing |

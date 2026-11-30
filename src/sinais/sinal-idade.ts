@@ -2,7 +2,7 @@ import { getDomain, parse } from "tldts";
 import { isIP } from "node:net";
 import type { Evidencia, Marca, Sinal } from "@/src/nucleo/tipos";
 import { ehEncurtador, urlsParaVerificar, type ResolvedorLinks } from "./links";
-import { analisarHost } from "./marcas";
+import { analisarHost, dominioConferido } from "./marcas";
 import { validarLiteral } from "./rede";
 
 const BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json";
@@ -101,7 +101,8 @@ export function criarSinalIdade(marcas: Marca[], resolverLinks: ResolvedorLinks)
           if (isIP(host.replace(/^\[|\]$/g, "")) || ehEncurtador(host)) continue;
           const d = getDomain(host);
           if (!d || !parse(d).isIcann) continue;
-          if (analisarHost(host, marcas).tipo === "oficial") continue;
+          const analise = analisarHost(host, marcas);
+          if (analise.tipo === "oficial" && dominioConferido(host, analise.marca)) continue;
           dominios.add(d);
         }
         const lista = [...dominios].slice(0, MAX_DOMINIOS);

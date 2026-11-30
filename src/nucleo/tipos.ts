@@ -196,18 +196,26 @@ export interface Marca {
   /** Como as pessoas chamam: "Caixa". Usado no veredito ("parece o site da Caixa, mas não é"). */
   nomePopular: string;
   categoria: CategoriaMarca;
-  /** Domínios registráveis oficiais, sem subdomínio: ["caixa.gov.br"]. */
+  /** Domínios ou hosts oficiais conferidos (em geral sem subdomínio: ["caixa.gov.br"]; com somenteHostExato, aceita hosts específicos como "sso.acesso.gov.br"). */
   dominios: string[];
+  /** Domínios secundários conhecidos da marca ainda sem comprovação direta na fonte: evitam falso alerta de imitação, mas nunca geram "confirmacao". */
+  dominiosNaoConferidos?: string[];
+  /** Quando true, só aceita correspondência exata do host (ou prefixo www.), sem subdomínios arbitrários. */
+  somenteHostExato?: boolean;
   /** Palavras que identificam a marca em domínios falsos: ["caixa", "cef"]. */
   palavrasChave: string[];
   /** Telefones oficiais de atendimento (bancos). */
   telefones: TelefoneOficial[];
-  /** Código de compensação (bancos), 3 dígitos: "104". Usado no sinal de boleto. */
+  /** Código de compensação principal (bancos), 3 dígitos: "104". Usado no sinal de boleto. */
   codigoBanco?: string;
+  /** Códigos de compensação adicionais da mesma instituição (ex.: corretora e banco). */
+  codigosBanco?: string[];
   /** Tudo conferido no site oficial da marca? Itens não conferidos não geram "confirmacao". */
   conferido: boolean;
   /** Onde foi conferido (URL da página oficial). */
   fonte?: string;
+  /** Plataforma onde terceiros podem criar links de cobrança/pagamento: links nunca geram "confirmacao". */
+  hospedaTerceiros?: boolean;
 }
 
 export type TipoComRoteiro = Exclude<TipoGolpe, "nenhum">;
