@@ -46,7 +46,7 @@
     ],
     "codigoBanco": "003",
     "conferido": true,
-    "fonte": "https://www.bancoamazonia.com.br/"
+    "fonte": "https://www.bancoamazonia.com.br/atendimento"
   },
   {
     "id": "bnb",
@@ -68,7 +68,7 @@
     ],
     "codigoBanco": "004",
     "conferido": true,
-    "fonte": "https://www.bnb.gov.br/"
+    "fonte": "https://www.bnb.gov.br/web/guest/fale-conosco"
   },
   {
     "id": "banestes",
@@ -91,7 +91,7 @@
     ],
     "codigoBanco": "021",
     "conferido": true,
-    "fonte": "https://www.banestes.com.br/"
+    "fonte": "https://www.banestes.com.br/atendimento/index.shtm"
   },
   {
     "id": "santander",
@@ -139,7 +139,7 @@
     ],
     "codigoBanco": "041",
     "conferido": true,
-    "fonte": "https://www.banrisul.com.br/"
+    "fonte": "https://www.banrisul.com.br/bob/link/bobw00hn_conteudo_lista2.aspx?secao_id=1083"
   },
   {
     "id": "brb",
@@ -165,7 +165,7 @@
     ],
     "codigoBanco": "070",
     "conferido": true,
-    "fonte": "https://novo.brb.com.br/"
+    "fonte": "https://novo.brb.com.br/atendimento/"
   },
   {
     "id": "inter",
@@ -207,12 +207,15 @@
       { "numero": "40072377", "descricao": "Central de Atendimento (capitais e regiões metropolitanas)" },
       { "numero": "08008803710", "descricao": "Central de Atendimento (demais localidades)" },
       { "numero": "08007720202", "descricao": "SAC" },
-      { "numero": "08000000078", "descricao": "SAC" },
+      { "numero": "08000000078", "descricao": "SAC (canal alternativo)" },
       { "numero": "08007223730", "descricao": "Ouvidoria" },
       { "numero": "08008784047", "descricao": "Ouvidoria" },
       { "numero": "1149352720", "descricao": "WhatsApp oficial" }
     ],
-    "codigoBanco": "102",
+    "codigoBanco": "348",
+    "codigosBanco": [
+      "102"
+    ],
     "conferido": true,
     "fonte": "https://www.xpi.com.br/atendimento/"
   },
@@ -237,7 +240,7 @@
       { "numero": "08007260101", "descricao": "SAC CAIXA" },
       { "numero": "08007260207", "descricao": "CAIXA Cidadão (PIS, FGTS e benefícios sociais)" },
       { "numero": "08007257474", "descricao": "Ouvidoria CAIXA" },
-      { "numero": "111", "descricao": "Atendimento Bolsa Família" }
+      { "numero": "111", "descricao": "Atendimento CAIXA aos Programas Sociais e Bolsa Família" }
     ],
     "codigoBanco": "104",
     "conferido": true,
@@ -284,6 +287,7 @@
     ],
     "codigoBanco": "197",
     "conferido": true,
+    "hospedaTerceiros": true,
     "fonte": "https://www.stone.com.br/contato/"
   },
   {
@@ -322,12 +326,11 @@
     ],
     "telefones": [
       { "numero": "08007330733", "descricao": "SAC 24h" },
-      { "numero": "08007550755", "descricao": "Ouvidoria" },
-      { "numero": "08000258000", "descricao": "Atendimento geral 24h" }
+      { "numero": "08007550755", "descricao": "Ouvidoria" }
     ],
     "codigoBanco": "212",
     "conferido": true,
-    "fonte": "https://www.original.com.br/"
+    "fonte": "https://www.original.com.br/atendimento"
   },
   {
     "id": "bradesco",
@@ -398,6 +401,7 @@
     ],
     "codigoBanco": "290",
     "conferido": true,
+    "hospedaTerceiros": true,
     "fonte": "https://pagbank.com.br/atendimento"
   },
   {
@@ -441,6 +445,7 @@
     ],
     "codigoBanco": "323",
     "conferido": true,
+    "hospedaTerceiros": true,
     "fonte": "https://www.mercadopago.com.br/ajuda"
   },
   {
@@ -512,6 +517,7 @@
     ],
     "codigoBanco": "364",
     "conferido": true,
+    "hospedaTerceiros": true,
     "fonte": "https://sejaefi.com.br/central-de-ajuda"
   },
   {
@@ -533,6 +539,7 @@
     ],
     "codigoBanco": "380",
     "conferido": true,
+    "hospedaTerceiros": true,
     "fonte": "https://picpay.com/central-de-ajuda"
   },
   {
@@ -547,8 +554,8 @@
       "bancocora"
     ],
     "telefones": [
-      { "numero": "08005912350", "descricao": "SAC" },
-      { "numero": "1147372672", "descricao": "SAC (capitais e regiões metropolitanas)" },
+      { "numero": "08005912350", "descricao": "SAC (demais localidades)" },
+      { "numero": "1147372672", "descricao": "SAC (telefone fixo SP — capitais e regiões metropolitanas)" },
       { "numero": "11933058198", "descricao": "WhatsApp oficial 24h" },
       { "numero": "08005912431", "descricao": "Ouvidoria" }
     ],
@@ -604,7 +611,8 @@
     ],
     "codigoBanco": "461",
     "conferido": true,
-    "fonte": "https://www.asaas.com/"
+    "hospedaTerceiros": true,
+    "fonte": "https://central.ajuda.asaas.com/"
   },
   {
     "id": "neon",
@@ -673,6 +681,9 @@
       { "numero": "08007703335", "descricao": "Atendimento financiamentos e empréstimos (não clientes)" }
     ],
     "codigoBanco": "655",
+    "codigosBanco": [
+      "413"
+    ],
     "conferido": true,
     "fonte": "https://www.bv.com.br/atendimento"
   },
@@ -690,8 +701,8 @@
     "telefones": [
       { "numero": "08007750500", "descricao": "SAC 24h" },
       { "numero": "08008806158", "descricao": "SAC Cartão de Crédito" },
-      { "numero": "03001110500", "descricao": "Central de Atendimento ao Cliente" },
-      { "numero": "40902223", "descricao": "Central de Atendimento ao Cliente" },
+      { "numero": "03001110500", "descricao": "Central de Atendimento ao Cliente (capitais e regiões metropolitanas)" },
+      { "numero": "40902223", "descricao": "Central de Atendimento ao Cliente (demais localidades)" },
       { "numero": "08007752005", "descricao": "Atendimento para deficientes auditivos ou de fala" },
       { "numero": "11991116583", "descricao": "WhatsApp oficial" },
       { "numero": "08007770900", "descricao": "Ouvidoria" }

@@ -102,6 +102,28 @@ export function criarSinalDominioOficial(marcas: Marca[], resolverLinks: Resolve
               marca: alegada.id,
               descricao: `a mensagem diz ser da ${alegada.nomePopular}, mas o link leva para ${dominio}, que não é um site dela`,
             });
+          } else if (a.tipo === "plataforma") {
+            const mesmoGrupo =
+              alegada?.id === a.marca.id ||
+              (alegada?.id === "mercadolivre" && a.marca.id === "mercadopago");
+            if (alegada && !mesmoGrupo) {
+              out.push({
+                sinal: "dominio_oficial",
+                resultado: "alerta",
+                forca: "moderada",
+                alvo: dominio,
+                marca: alegada.id,
+                descricao: `a mensagem diz ser da ${alegada.nomePopular}, mas o link leva para ${dominio}, uma plataforma onde qualquer pessoa pode criar cobranças`,
+              });
+            } else {
+              out.push({
+                sinal: "dominio_oficial",
+                resultado: "sem_resultado",
+                alvo: dominio,
+                marca: a.marca.id,
+                descricao: `o link é da plataforma ${a.marca.nomePopular}, onde qualquer pessoa pode criar cobranças — isso não confirma que o pagamento é seguro`,
+              });
+            }
           }
         }
         return out;

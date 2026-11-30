@@ -13,15 +13,16 @@ const outrasMarcas = (marcasJson as unknown as Marca[]).filter((m) => !idsBancos
 /** Base completa: instituições bancárias conferidas + demais marcas (governo, entrega, lojas). */
 export const MARCAS: Marca[] = [...BANCOS, ...outrasMarcas];
 
-/** Busca local por código COMPE (3 dígitos) na base de instituições bancárias. */
-export function buscarBancoPorCodigo(codigo: string, bancos: Marca[] = BANCOS): Marca | undefined {
-  const c = codigo.replace(/\D/g, "").padStart(3, "0");
-  return bancos.find((b) => b.codigoBanco === c);
+/** Todos os códigos COMPE (principal + adicionais) associados a uma marca. */
+export function codigosDaMarca(m: Marca): string[] {
+  const todos = [m.codigoBanco, ...(m.codigosBanco ?? [])].filter((c): c is string => !!c);
+  return [...new Set(todos.map((c) => c.replace(/\D/g, "").padStart(3, "0")))];
 }
 
-/** Busca local por nome/apelido na base de instituições bancárias. */
-export function buscarBancoPorNome(texto: string | undefined, bancos: Marca[] = BANCOS): Marca | undefined {
-  return encontrarMarcaAlegada(texto, bancos);
+/** Busca local por código COMPE (3 dígitos) numa lista de marcas/instituições bancárias. */
+export function buscarBancoPorCodigo(codigo: string, bancos: Marca[] = BANCOS): Marca | undefined {
+  const c = codigo.replace(/\D/g, "").padStart(3, "0");
+  return bancos.find((b) => codigosDaMarca(b).includes(c));
 }
 
 export function normalizar(s: string): string {
@@ -89,6 +90,8 @@ export function distancia(a: string, b: string): number {
 
 export type AnaliseHost =
   | { tipo: "oficial"; marca: Marca }
+  /** Plataforma de pagamento/cobrança onde qualquer pessoa cria links: nunca confirma segurança do link. */
+  | { tipo: "plataforma"; marca: Marca }
   | { tipo: "imitacao"; marca: Marca; motivo: string }
   | { tipo: "outro" };
 
@@ -103,14 +106,24 @@ function ehOficial(host: string, marcas: Marca[]): Marca | undefined {
   return melhor?.m;
 }
 
-function palavrasDa(m: Marca): string[] {
-  // Quando a marca define palavrasChave curadas, usa só elas para evitar falsos positivos
-  // com nomes de domínio que coincidem com palavras comuns (ex.: inter.co -> internet, cora.com.br -> decoracao).
-  const fonte =
-    m.palavrasChave.length > 0
-      ? m.palavrasChave
-      : m.dominios.map((d) => parse(d).domainWithoutSuffix ?? "").filter((x) => x.length > 0);
-  return [...new Set(fonte.map((p) => normalizar(p).replace(/[^a-z0-9]/g, "")).filter(Boolean))];
+/** Termos genéricos demais para contar como imitação mesmo como token inteiro (ex.: banco.bradesco, original.com.br). */
+const TERMOS_GENERICOS_DOMINIO = new Set(["banco", "original"]);
+
+function palavrasDa(m: Marca): { amplas: string[]; exatas: string[] } {
+  const norm = (s: string) => normalizar(s).replace(/[^a-z0-9]/g, "");
+  const amplas = [...new Set(m.palavrasChave.map(norm).filter(Boolean))];
+  const setAmplas = new Set(amplas);
+  // Nomes de domínio que não estão em palavrasChave (ex.: inter.co, cora.com.br, stone.com.br, fazenda.gov.br, nu.com.br)
+  // só casam como token inteiro: pega "inter-seguranca.com" e "receita-fazenda-restituicao.com", sem falsos positivos
+  // em "internet-segura.com.br" ou "decoracao-casa.com.br".
+  const exatas = [
+    ...new Set(
+      m.dominios
+        .map((d) => norm(parse(d).domainWithoutSuffix ?? ""))
+        .filter((p) => p.length > 0 && !setAmplas.has(p) && !TERMOS_GENERICOS_DOMINIO.has(p)),
+    ),
+  ];
+  return { amplas, exatas };
 }
 
 function casaPalavra(kw: string, tokens: string[], junto: string): boolean {
@@ -124,13 +137,14 @@ function casaPalavra(kw: string, tokens: string[], junto: string): boolean {
 }
 
 /**
- * Classifica o host em relação à base: oficial, imitação (palavra da marca, erro de digitação ou
- * troca de letras parecidas) ou sem relação. `preferida` (marca alegada) vence empates.
+ * Classifica o host em relação à base: oficial, plataforma (hospeda conteúdo/cobranças de terceiros),
+ * imitação (palavra da marca, erro de digitação ou troca de letras parecidas) ou sem relação.
+ * `preferida` (marca alegada) vence empates.
  */
 export function analisarHost(hostBruto: string, marcas: Marca[], preferida?: Marca): AnaliseHost {
   const host = hostBruto.toLowerCase().replace(/\.$/, "");
   const oficial = ehOficial(host, marcas);
-  if (oficial) return { tipo: "oficial", marca: oficial };
+  if (oficial) return oficial.hospedaTerceiros ? { tipo: "plataforma", marca: oficial } : { tipo: "oficial", marca: oficial };
 
   const unicode = desconfundir(normalizar(domainToUnicode(host) || host));
   const p = parse(unicode);
@@ -146,10 +160,19 @@ export function analisarHost(hostBruto: string, marcas: Marca[], preferida?: Mar
   ];
   const ordem = preferida ? [preferida, ...marcas.filter((m) => m !== preferida)] : marcas;
   for (const m of ordem) {
-    for (const kw of palavrasDa(m)) {
+    const { amplas, exatas } = palavrasDa(m);
+    for (const kw of amplas) {
       for (let i = 0; i < variantes.length; i++) {
         const tokens = variantes[i]!;
         if (casaPalavra(kw, tokens, tokens.join(""))) {
+          return { tipo: "imitacao", marca: m, motivo: i === 0 ? `contém "${kw}"` : `imita "${kw}" trocando letras parecidas` };
+        }
+      }
+    }
+    for (const kw of exatas) {
+      for (let i = 0; i < variantes.length; i++) {
+        const tokens = variantes[i]!;
+        if (tokens.includes(kw)) {
           return { tipo: "imitacao", marca: m, motivo: i === 0 ? `contém "${kw}"` : `imita "${kw}" trocando letras parecidas` };
         }
       }

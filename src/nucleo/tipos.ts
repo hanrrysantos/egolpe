@@ -202,12 +202,16 @@ export interface Marca {
   palavrasChave: string[];
   /** Telefones oficiais de atendimento (bancos). */
   telefones: TelefoneOficial[];
-  /** Código de compensação (bancos), 3 dígitos: "104". Usado no sinal de boleto. */
+  /** Código de compensação principal (bancos), 3 dígitos: "104". Usado no sinal de boleto. */
   codigoBanco?: string;
+  /** Códigos de compensação adicionais da mesma instituição (ex.: corretora e banco). */
+  codigosBanco?: string[];
   /** Tudo conferido no site oficial da marca? Itens não conferidos não geram "confirmacao". */
   conferido: boolean;
   /** Onde foi conferido (URL da página oficial). */
   fonte?: string;
+  /** Plataforma onde terceiros podem criar links de cobrança/pagamento: links nunca geram "confirmacao". */
+  hospedaTerceiros?: boolean;
 }
 
 export type TipoComRoteiro = Exclude<TipoGolpe, "nenhum">;

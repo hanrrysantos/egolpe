@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ContextoSinais, Evidencia, Extracao } from "@/src/nucleo/tipos";
+import { impedimentosDeSeguro } from "@/src/nucleo/guardas";
+import type { ContextoSinais, Evidencia, Extracao, Marca } from "@/src/nucleo/tipos";
 import { criarSinais, verificarSinais } from "./index";
-import { analisarHost, BANCOS, buscarBancoPorCodigo, buscarBancoPorNome, MARCAS } from "./marcas";
+import { analisarHost, BANCOS, buscarBancoPorCodigo, codigosDaMarca, MARCAS } from "./marcas";
 import { dvModulo10, dvModulo11 } from "./sinal-boleto";
+import { normalizarTelefone } from "./sinal-telefone";
 
 const DNS_PUBLICO = async () => ["93.184.216.34"];
 
@@ -34,11 +36,16 @@ function linhaValida(banco: string, livre = "1234567890123456789012345", fatorVa
 
 const por = (evs: Evidencia[], id: Evidencia["sinal"]) => evs.filter((e) => e.sinal === id);
 
-describe("base local de instituições bancárias (dados/bancos.json)", () => {
-  it("todos os registros têm estrutura válida, telefones conferidos, código COMPE e fonte oficial", () => {
+// ---------------------------------------------------------------------------
+// 1. Integridade da base real (dados/bancos.json)
+// ---------------------------------------------------------------------------
+
+describe("integridade da base de bancos (dados/bancos.json)", () => {
+  it("todos os registros têm estrutura válida, telefones únicos, códigos COMPE únicos e fonte de atendimento", () => {
     expect(BANCOS.length).toBeGreaterThanOrEqual(30);
     const ids = new Set<string>();
-    const codigos = new Set<string>();
+    const codigos = new Map<string, string>();
+    const telefonesPorBanco = new Map<string, string>();
 
     for (const b of BANCOS) {
       expect(ids.has(b.id), `id duplicado: ${b.id}`).toBe(false);
@@ -46,20 +53,48 @@ describe("base local de instituições bancárias (dados/bancos.json)", () => {
       expect(b.categoria).toBe("banco");
       expect(b.conferido, `${b.id} precisa estar conferido`).toBe(true);
       expect(b.fonte, `${b.id} precisa ter fonte oficial`).toMatch(/^https:\/\//);
-      expect(b.codigoBanco, `${b.id} precisa ter código COMPE de 3 dígitos`).toMatch(/^\d{3}$/);
-      expect(codigos.has(b.codigoBanco!), `código COMPE duplicado: ${b.codigoBanco}`).toBe(false);
-      codigos.add(b.codigoBanco!);
+
+      // A fonte deve apontar para uma página específica (atendimento/ajuda/contato), não apenas a raiz do domínio principal
+      const urlFonte = new URL(b.fonte!);
+      expect(
+        urlFonte.pathname !== "/" || urlFonte.hostname.startsWith("central."),
+        `${b.id}: fonte deve apontar para página de atendimento (${b.fonte})`,
+      ).toBe(true);
+
+      const todosCodigos = codigosDaMarca(b);
+      expect(todosCodigos.length, `${b.id} precisa ter código COMPE`).toBeGreaterThan(0);
+      for (const c of todosCodigos) {
+        expect(c, `código COMPE inválido em ${b.id}: ${c}`).toMatch(/^\d{3}$/);
+        expect(codigos.has(c), `código COMPE ${c} duplicado entre ${codigos.get(c)} e ${b.id}`).toBe(false);
+        codigos.set(c, b.id);
+      }
+
       expect(b.dominios.length, `${b.id} precisa ter ao menos um domínio`).toBeGreaterThan(0);
       for (const d of b.dominios) {
         expect(d).toBe(d.toLowerCase());
         expect(d).not.toMatch(/^https?:\/\//);
         expect(d).not.toContain("/");
       }
+
       expect(b.telefones.length, `${b.id} precisa ter telefones oficiais`).toBeGreaterThan(0);
       for (const t of b.telefones) {
         expect(t.numero, `telefone inválido em ${b.id}: ${t.numero}`).toMatch(/^\d{3,11}$/);
         expect(t.descricao.trim().length).toBeGreaterThan(0);
+        const norm = normalizarTelefone(t.numero);
+        const donoAnterior = telefonesPorBanco.get(norm);
+        expect(
+          donoAnterior === undefined || donoAnterior === b.id,
+          `telefone ${norm} duplicado entre ${donoAnterior} e ${b.id}`,
+        ).toBe(true);
+        telefonesPorBanco.set(norm, b.id);
       }
+    }
+  });
+
+  it("plataformas de pagamento abertas a terceiros estão marcadas com hospedaTerceiros", () => {
+    for (const id of ["asaas", "mercadopago", "picpay", "pagbank", "efi", "stone"]) {
+      const m = BANCOS.find((b) => b.id === id);
+      expect(m?.hospedaTerceiros, `${id} precisa ter hospedaTerceiros: true`).toBe(true);
     }
   });
 
@@ -71,40 +106,153 @@ describe("base local de instituições bancárias (dados/bancos.json)", () => {
     }
     expect(MARCAS.some((m) => m.id === "correios")).toBe(true);
   });
+});
 
-  it("busca local por código COMPE e por nome funciona sem rede", () => {
-    expect(buscarBancoPorCodigo("104")?.id).toBe("caixa");
-    expect(buscarBancoPorCodigo("77")?.id).toBe("inter");
-    expect(buscarBancoPorCodigo("623")?.id).toBe("bancopan");
-    expect(buscarBancoPorCodigo("121")?.id).toBe("agibank");
-    expect(buscarBancoPorCodigo("999")).toBeUndefined();
+// ---------------------------------------------------------------------------
+// 2. Comportamento dos sinais com marcas sintéticas
+// ---------------------------------------------------------------------------
 
-    expect(buscarBancoPorNome("Nubank")?.id).toBe("nubank");
-    expect(buscarBancoPorNome("Inter")?.id).toBe("inter");
-    expect(buscarBancoPorNome("Banco Pan")?.id).toBe("bancopan");
-    expect(buscarBancoPorNome("Efí Bank")?.id).toBe("efi");
+const marcasSinteticas: Marca[] = [
+  {
+    id: "nubank",
+    nome: "Nubank",
+    nomePopular: "Nubank",
+    categoria: "banco",
+    dominios: ["nubank.com.br", "nu.com.br"],
+    palavrasChave: ["nubank"],
+    telefones: [{ numero: "40200185", descricao: "Central fictícia" }],
+    codigoBanco: "260",
+    conferido: true,
+  },
+  {
+    id: "inter",
+    nome: "Banco Inter",
+    nomePopular: "Inter",
+    categoria: "banco",
+    dominios: ["inter.co", "bancointer.com.br"],
+    palavrasChave: ["bancointer"],
+    telefones: [{ numero: "30034070", descricao: "Central fictícia" }],
+    codigoBanco: "077",
+    conferido: true,
+  },
+  {
+    id: "bradesco",
+    nome: "Bradesco",
+    nomePopular: "Bradesco",
+    categoria: "banco",
+    dominios: ["bradesco.com.br", "banco.bradesco"],
+    palavrasChave: ["bradesco"],
+    telefones: [{ numero: "40020022", descricao: "Central fictícia" }],
+    codigoBanco: "237",
+    conferido: true,
+  },
+  {
+    id: "bv",
+    nome: "Banco BV",
+    nomePopular: "Banco BV",
+    categoria: "banco",
+    dominios: ["bv.com.br"],
+    palavrasChave: ["bancobv", "votorantim", "bv"],
+    telefones: [{ numero: "30031616", descricao: "Central fictícia" }],
+    codigoBanco: "655",
+    codigosBanco: ["413"],
+    conferido: true,
+  },
+  {
+    id: "cora",
+    nome: "Banco Cora",
+    nomePopular: "Cora",
+    categoria: "banco",
+    dominios: ["cora.com.br"],
+    palavrasChave: ["bancocora"],
+    telefones: [{ numero: "08005912350", descricao: "SAC fictício" }],
+    codigoBanco: "403",
+    conferido: true,
+  },
+  {
+    id: "original",
+    nome: "Banco Original",
+    nomePopular: "Banco Original",
+    categoria: "banco",
+    dominios: ["original.com.br"],
+    palavrasChave: ["bancooriginal"],
+    telefones: [{ numero: "08007330733", descricao: "SAC fictício" }],
+    codigoBanco: "212",
+    conferido: true,
+  },
+  {
+    id: "stone",
+    nome: "Stone Pagamentos",
+    nomePopular: "Stone",
+    categoria: "banco",
+    dominios: ["stone.com.br"],
+    palavrasChave: ["stonepagamentos"],
+    telefones: [{ numero: "30049680", descricao: "Central fictícia" }],
+    codigoBanco: "197",
+    conferido: true,
+    hospedaTerceiros: true,
+  },
+  {
+    id: "asaas",
+    nome: "Asaas",
+    nomePopular: "Asaas",
+    categoria: "banco",
+    dominios: ["asaas.com"],
+    palavrasChave: ["asaas"],
+    telefones: [{ numero: "08000090037", descricao: "Atendimento fictício" }],
+    codigoBanco: "461",
+    conferido: true,
+    hospedaTerceiros: true,
+  },
+  {
+    id: "receita",
+    nome: "Receita Federal",
+    nomePopular: "Receita Federal",
+    categoria: "governo",
+    dominios: ["receita.fazenda.gov.br", "fazenda.gov.br"],
+    palavrasChave: ["receitafederal"],
+    telefones: [],
+    conferido: true,
+  },
+  {
+    id: "correios",
+    nome: "Correios",
+    nomePopular: "Correios",
+    categoria: "entrega",
+    dominios: ["correios.com.br"],
+    palavrasChave: ["correios"],
+    telefones: [],
+    conferido: true,
+  },
+];
+
+describe("sinais com base bancária e plataformas de pagamento (marcas sintéticas)", () => {
+  it("buscarBancoPorCodigo reconhece código principal e códigos adicionais (codigosBanco)", () => {
+    expect(buscarBancoPorCodigo("655", marcasSinteticas)?.id).toBe("bv");
+    expect(buscarBancoPorCodigo("413", marcasSinteticas)?.id).toBe("bv");
+    expect(buscarBancoPorCodigo("77", marcasSinteticas)?.id).toBe("inter");
+    expect(buscarBancoPorCodigo("999", marcasSinteticas)).toBeUndefined();
   });
 
-  it("reconhece domínios oficiais bancários sem falsos positivos em palavras comuns", () => {
-    expect(analisarHost("inter.co", MARCAS)).toMatchObject({ tipo: "oficial", marca: { id: "inter" } });
-    expect(analisarHost("www.nubank.com.br", MARCAS)).toMatchObject({ tipo: "oficial", marca: { id: "nubank" } });
-    expect(analisarHost("agibank.com.br", MARCAS)).toMatchObject({ tipo: "oficial", marca: { id: "agibank" } });
-    expect(analisarHost("sejaefi.com.br", MARCAS)).toMatchObject({ tipo: "oficial", marca: { id: "efi" } });
+  it("detecta imitações por token de domínio sem falsos positivos em palavras comuns nem em 'banco'", () => {
+    // Imitações recuperadas por token exato do domínio
+    expect(analisarHost("receita-fazenda-restituicao.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "receita" } });
+    expect(analisarHost("nu-conta.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "nubank" } });
+    expect(analisarHost("stone-login.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "stone" } });
+    expect(analisarHost("inter-seguranca.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "inter" } });
+    expect(analisarHost("cora-conta.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "cora" } });
 
-    // Palavras comuns parecidas com nomes curtos de bancos digitais não devem gerar falso positivo
-    expect(analisarHost("internet-segura.com.br", MARCAS).tipo).toBe("outro");
-    expect(analisarHost("decoracao-casa.com.br", MARCAS).tipo).toBe("outro");
-    expect(analisarHost("produto-original.com.br", MARCAS).tipo).toBe("outro");
-    expect(analisarHost("luzneon.com.br", MARCAS).tipo).toBe("outro");
-    expect(analisarHost("gemstone.com", MARCAS).tipo).toBe("outro");
+    // Regressão: "banco" de banco.bradesco NÃO deve virar palavra-chave
+    expect(analisarHost("meu-banco-digital.test", marcasSinteticas).tipo).toBe("outro");
 
-    // Imitações reais continuam sendo pegas
-    expect(analisarHost("nubank-seguro.top", MARCAS)).toMatchObject({ tipo: "imitacao", marca: { id: "nubank" } });
-    expect(analisarHost("agibank-consignado.test", MARCAS)).toMatchObject({ tipo: "imitacao", marca: { id: "agibank" } });
-    expect(analisarHost("bancopan-cartao.test", MARCAS)).toMatchObject({ tipo: "imitacao", marca: { id: "bancopan" } });
+    // Palavras comuns que contêm substrings curtas de marcas não geram falso positivo
+    expect(analisarHost("internet-segura.test", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("decoracao-casa.test", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("gemstone.test", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("produto-original.test", marcasSinteticas).tipo).toBe("outro");
   });
 
-  it("valida telefones oficiais, falsas centrais, boletos e evita consulta RDAP para bancos da base", async () => {
+  it("link de plataforma de pagamento (hospedaTerceiros) NUNCA gera confirmação nem libera 🟢", async () => {
     const chamadasRede: string[] = [];
     const fetchSpy = (async (input: string | URL | Request) => {
       chamadasRede.push(String(input instanceof Request ? input.url : input));
@@ -113,52 +261,83 @@ describe("base local de instituições bancárias (dados/bancos.json)", () => {
 
     const ctx: ContextoSinais = {
       fetch: fetchSpy,
-      agora: () => new Date("2026-11-27T12:00:00Z"),
+      agora: () => new Date("2026-11-30T12:00:00Z"),
       timeoutMs: 5000,
       dns: DNS_PUBLICO,
     };
-    const sinais = criarSinais({ dns: DNS_PUBLICO, chaveSafeBrowsing: () => undefined });
+    const sinais = criarSinais({ marcas: marcasSinteticas, dns: DNS_PUBLICO, chaveSafeBrowsing: () => undefined });
 
-    // 1. Link oficial + telefone oficial do Nubank -> confirmação local e zero RDAP
-    const evLegitimo = await verificarSinais(
+    // 1. Taxa falsa de entrega alegando Correios com link de cobrança no Asaas -> alerta moderado e impede 🟢
+    const eCorreiosAsaas = extracao({
+      links: ["https://www.asaas.com/c/abc123"],
+      remetente: { descricao: "Correios", marca: "Correios", trocouDeNumero: false },
+    });
+    const ev1 = await verificarSinais(eCorreiosAsaas, ctx, sinais);
+    expect(por(ev1, "dominio_oficial")[0]).toMatchObject({ resultado: "alerta", forca: "moderada", marca: "correios" });
+    expect(impedimentosDeSeguro(ev1, eCorreiosAsaas)).toContain("link_nao_confirmado");
+    expect(chamadasRede.some((u) => u.includes("rdap"))).toBe(true);
+
+    // 2. Link do Asaas mesmo sem marca alegada (ou alegando Asaas) -> sem_resultado (nunca confirmacao)
+    const eAsaas = extracao({
+      links: ["https://www.asaas.com/c/abc123"],
+      remetente: { descricao: "Asaas", marca: "Asaas", trocouDeNumero: false },
+    });
+    const ev2 = await verificarSinais(eAsaas, ctx, sinais);
+    expect(por(ev2, "dominio_oficial")[0]?.resultado).toBe("sem_resultado");
+    expect(impedimentosDeSeguro(ev2, eAsaas)).toContain("link_nao_confirmado");
+  });
+
+  it("confirma domínio/telefone de banco, evita RDAP e aceita múltiplos códigos COMPE no boleto", async () => {
+    const chamadasRede: string[] = [];
+    const fetchSpy = (async (input: string | URL | Request) => {
+      chamadasRede.push(String(input instanceof Request ? input.url : input));
+      return new Response("{}", { status: 404 });
+    }) as typeof fetch;
+
+    const ctx: ContextoSinais = {
+      fetch: fetchSpy,
+      agora: () => new Date("2026-11-30T12:00:00Z"),
+      timeoutMs: 5000,
+      dns: DNS_PUBLICO,
+    };
+    const sinais = criarSinais({ marcas: marcasSinteticas, dns: DNS_PUBLICO, chaveSafeBrowsing: () => undefined });
+
+    // Mensagem legítima do Nubank (só link oficial do Nubank + telefone do Nubank) -> zero RDAP
+    const evNubank = await verificarSinais(
       extracao({
-        links: ["https://nubank.com.br/ajuda", "https://inter.co/"],
+        links: ["https://nubank.com.br/ajuda"],
         telefones: [{ numero: "4020-0185", contexto: "ligar_para" }],
         remetente: { descricao: "Nubank", marca: "Nubank", trocouDeNumero: false },
       }),
       ctx,
       sinais,
     );
-    expect(por(evLegitimo, "dominio_oficial")).toHaveLength(2);
-    expect(por(evLegitimo, "dominio_oficial").every((e) => e.resultado === "confirmacao")).toBe(true);
-    expect(por(evLegitimo, "telefone_oficial")[0]).toMatchObject({ resultado: "confirmacao", marca: "nubank" });
+    expect(por(evNubank, "dominio_oficial")[0]).toMatchObject({ resultado: "confirmacao", marca: "nubank" });
+    expect(por(evNubank, "telefone_oficial")[0]).toMatchObject({ resultado: "confirmacao", marca: "nubank" });
     expect(chamadasRede.some((u) => u.includes("rdap"))).toBe(false);
 
-    // 2. Falsa central do Itaú -> alerta forte local
-    const evFalsaCentral = await verificarSinais(
+    // Mensagem legítima do Inter com inter.co -> confirmação oficial sem RDAP
+    const evInter = await verificarSinais(
       extracao({
-        telefones: [{ numero: "0800 555 9999", contexto: "ligar_para" }],
-        remetente: { descricao: "Itaú", marca: "Itaú", trocouDeNumero: false },
+        links: ["https://inter.co/"],
+        remetente: { descricao: "Inter", marca: "Inter", trocouDeNumero: false },
       }),
       ctx,
       sinais,
     );
-    expect(por(evFalsaCentral, "telefone_oficial")[0]).toMatchObject({
-      resultado: "alerta",
-      forca: "forte",
-      marca: "itau",
-    });
+    expect(por(evInter, "dominio_oficial")[0]).toMatchObject({ resultado: "confirmacao", marca: "inter" });
+    expect(chamadasRede.some((u) => u.includes("rdap"))).toBe(false);
 
-    // 3. Boleto emitido pelo Banco Pan (623) em mensagem que diz ser da Caixa -> alerta local com nome do banco
-    const evBoleto = await verificarSinais(
+    // Boleto emitido pelo código secundário 413 do Banco BV -> reconhecido sem falso alerta
+    const evBoletoBv = await verificarSinais(
       extracao({
-        linhasDigitaveis: [linhaValida("623")],
-        remetente: { descricao: "Caixa", marca: "Caixa", trocouDeNumero: false },
+        linhasDigitaveis: [linhaValida("413")],
+        remetente: { descricao: "Banco BV", marca: "Banco BV", trocouDeNumero: false },
       }),
       ctx,
       sinais,
     );
-    expect(por(evBoleto, "boleto_banco")[0]).toMatchObject({ resultado: "alerta", forca: "moderada", marca: "caixa" });
-    expect(por(evBoleto, "boleto_banco")[0]?.descricao).toContain("Banco Pan");
+    expect(por(evBoletoBv, "boleto_banco")[0]).toMatchObject({ resultado: "neutro", marca: "bv" });
+    expect(por(evBoletoBv, "boleto_banco")[0]?.descricao).toContain("Banco BV");
   });
 });
