@@ -84,7 +84,7 @@ export function textoSustentado(evidencia: string, extracao: Extracao, evidencia
   if (extracao.links.some((l) => normalizar(l) === ev)) return "A mensagem traz este link.";
   if (extracao.linhasDigitaveis.some((l) => normalizar(l) === ev)) return "A mensagem traz este boleto.";
   if (extracao.chavesPix.some((c) => normalizar(c.valor) === ev)) {
-    return extracao.pedeDinheiro ? "A mensagem pede um Pix para esta chave." : "A mensagem menciona esta chave Pix.";
+    return "A mensagem menciona esta chave Pix.";
   }
   const telefone = extracao.telefones.find((t) => normalizar(t.numero) === ev);
   if (telefone) return telefone.contexto === "ligar_para" ? "A mensagem pede contato neste número." : "A mensagem menciona este número.";

@@ -113,6 +113,16 @@ describe("sintetizar", () => {
     ]);
   });
 
+  it("não atribui pedido de pagamento a uma chave Pix apenas citada", async () => {
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [
+        { texto: "Pede Pix para esta chave.", evidencia: extracaoParente.chavesPix[0]!.valor },
+      ],
+    } });
+    const r = await sintetizar(extracaoParente, [], deps(cliente));
+    expect(r.motivos[0]?.texto).toBe("A mensagem menciona esta chave Pix.");
+  });
+
   it("link citado não vira site oficial sem sinal de confirmação", async () => {
     const extracao = { ...extracaoParente, links: ["https://banco-falso.test/pagar"] };
     const { cliente } = clienteFalso({ corpo: {
