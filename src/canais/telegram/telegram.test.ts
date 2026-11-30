@@ -110,13 +110,14 @@ describe("formatarVeredito", () => {
   });
   it("em produção volta ao botão antigo se algum roteiro novo ficar sem revisão", () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    const original = ROTEIROS_ACOES.pix.revisado;
     ROTEIROS_ACOES.pix.revisado = false;
     try {
       const { teclado } = formatarVeredito(golpe);
       expect(teclado?.inline_keyboard[0]?.[0]?.callback_data).toBe("depois:taxa_entrega");
       expect(teclado?.inline_keyboard).toHaveLength(1);
     } finally {
-      ROTEIROS_ACOES.pix.revisado = true;
+      ROTEIROS_ACOES.pix.revisado = original;
       vi.unstubAllEnvs();
     }
   });
@@ -293,6 +294,7 @@ describe("processarUpdate", () => {
   });
   it("callback novo em produção volta ao roteiro anterior se algum roteiro ficar sem revisão", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    const original = ROTEIROS_ACOES.pix.revisado;
     ROTEIROS_ACOES.pix.revisado = false;
     try {
       const t = criarDeps();
@@ -301,7 +303,7 @@ describe("processarUpdate", () => {
       expect(t.enviadas.at(-1)).toContain("Avise o seu parente e a família");
       expect(t.enviadas.at(-1)).not.toContain("Guarde o comprovante do Pix");
     } finally {
-      ROTEIROS_ACOES.pix.revisado = true;
+      ROTEIROS_ACOES.pix.revisado = original;
       vi.unstubAllEnvs();
     }
   });

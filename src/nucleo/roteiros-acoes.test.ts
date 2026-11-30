@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import complementos from "@/dados/roteiros-complementos.json";
 import { fluxoAcoesDisponivel, passosAposAcao, ROTEIROS_ACOES, type AcaoRealizada } from "./roteiros-acoes";
 
 describe("roteiros por ação realizada", () => {
@@ -48,11 +49,24 @@ describe("roteiros por ação realizada", () => {
 
   it("bloqueia os roteiros novos em produção se algum voltar a ficar sem revisão", () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    const original = ROTEIROS_ACOES.boleto.revisado;
     ROTEIROS_ACOES.boleto.revisado = false;
     try {
       expect(fluxoAcoesDisponivel()).toBe(false);
     } finally {
-      ROTEIROS_ACOES.boleto.revisado = true;
+      ROTEIROS_ACOES.boleto.revisado = original;
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("bloqueia os roteiros novos em produção se os passos complementares ficarem sem revisão", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    const original = complementos.revisado;
+    complementos.revisado = false;
+    try {
+      expect(fluxoAcoesDisponivel()).toBe(false);
+    } finally {
+      complementos.revisado = original;
       vi.unstubAllEnvs();
     }
   });
