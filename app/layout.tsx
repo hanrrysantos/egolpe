@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Anton } from "next/font/google";
 import "./globals.css";
 
-// Serifada editorial nos títulos (no estilo da Nisa, da Awwwards) e Inter no texto; escolha de Luiz.
-const titulo = Instrument_Serif({
+// Anton nos títulos (escolha de Luiz num mostruário); o texto usa General Sans, da Fontshare.
+const titulo = Anton({
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
   variable: "--fonte-titulo",
-});
-
-const texto = Inter({
-  subsets: ["latin"],
-  variable: "--fonte-texto",
 });
 
 export const metadata: Metadata = {
@@ -27,9 +21,12 @@ const ligarMovimento = `if(!matchMedia('(prefers-reduced-motion: reduce)').match
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={titulo.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ligarMovimento }} />
+        {/* shortcut: General Sans vem do CDN da Fontshare; hospedar o woff2 em public/ se a equipe quiser zero dependência externa. */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=general-sans@400,500,600&display=swap" />
       </head>
       <body>{children}</body>
     </html>

@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { Fragment } from "react";
 import { Celular, Veredito } from "./_landing/Celular";
 import { Compartilhar } from "./_landing/Compartilhar";
+import { Foto } from "./_landing/Foto";
 import { IconeTelegram } from "./_landing/Icones";
 import { Movimento } from "./_landing/Movimento";
 
@@ -52,11 +54,11 @@ const sinais = [
 ];
 
 const golpes = [
-  { titulo: "Falso parente", canal: "WhatsApp", exemplo: "“Oi mãe, troquei de número. Preciso de um Pix hoje.”", pista: "Número novo + pedido de dinheiro" },
-  { titulo: "Falsa central do banco", canal: "SMS", exemplo: "“Compra de R$ 2.390 aprovada. Se não reconhece, ligue para…”", pista: "Telefone que não é o oficial" },
-  { titulo: "Taxa falsa de entrega", canal: "SMS", exemplo: "“Sua encomenda está retida. Pague R$ 9,90 para liberar.”", pista: "Site criado há poucos dias" },
-  { titulo: "Boleto adulterado", canal: "E-mail", exemplo: "Parece certo, mas o dinheiro vai para outra pessoa.", pista: "Banco do código não bate com o emissor" },
-  { titulo: "Página falsa do governo", canal: "Site", exemplo: "“Você tem valores a receber. Pague a taxa para liberar.”", pista: "Endereço imita o gov.br" },
+  { foto: "parente", alt: "Mãos segurando o celular", titulo: "Falso parente", canal: "WhatsApp", exemplo: "“Oi mãe, troquei de número. Preciso de um Pix hoje.”", pista: "Número novo + pedido de dinheiro" },
+  { foto: "central", alt: "Senhor falando ao telefone", titulo: "Falsa central do banco", canal: "SMS", exemplo: "“Compra de R$ 2.390 aprovada. Se não reconhece, ligue para…”", pista: "Telefone que não é o oficial" },
+  { foto: "entrega", alt: "Caixa de encomenda na porta de casa", titulo: "Taxa falsa de entrega", canal: "SMS", exemplo: "“Sua encomenda está retida. Pague R$ 9,90 para liberar.”", pista: "Site criado há poucos dias" },
+  { foto: "boleto", alt: "Contas e calculadora sobre a mesa", titulo: "Boleto adulterado", canal: "E-mail", exemplo: "Parece certo, mas o dinheiro vai para outra pessoa.", pista: "Banco do código não bate com o emissor" },
+  { foto: "governo", alt: "Senhor usando o notebook", titulo: "Página falsa do governo", canal: "Site", exemplo: "“Você tem valores a receber. Pague a taxa para liberar.”", pista: "Endereço imita o gov.br" },
 ];
 
 const comparacao = [
@@ -129,6 +131,8 @@ export default function Home() {
             </div>
 
             <div className="hero-celular" data-profundidade="0.03">
+              <Foto src="/fotos/hero-a.jpg" alt="" formato="4x5" className="hero-foto hero-foto-a" revela={false} sizes="16rem" />
+              <Foto src="/fotos/hero-b.jpg" alt="" formato="4x5" className="hero-foto hero-foto-b" revela={false} sizes="15rem" />
               <Celular titulo="Contato novo">
                 <p className="bolha bolha-recebida" data-bolha>
                   Oi mãe, troquei de número, salva esse aqui. O outro deu problema.
@@ -156,12 +160,17 @@ export default function Home() {
         {/* 2. Números */}
         <section className="secao" aria-labelledby="problema">
           <div className="largura">
-            <p className="rotulo" data-revela>
-              O problema
-            </p>
-            <h2 id="problema" className="titulo-grande" data-palavras>
-              <Palavras texto="O golpe digital virou o crime contra o patrimônio mais comum do Brasil." />
-            </h2>
+            <div className="com-foto">
+              <div>
+                <p className="rotulo" data-revela>
+                  O problema
+                </p>
+                <h2 id="problema" className="titulo-grande" data-palavras>
+                  <Palavras texto="O golpe digital virou o crime contra o patrimônio mais comum do Brasil." />
+                </h2>
+              </div>
+              <Foto src="/fotos/problema.jpg" alt="Senhora segurando o celular e um cartão de crédito" formato="4x5" />
+            </div>
             <ul className="numeros" data-grupo>
               {numeros.map((n) => (
                 <li key={n.legenda} data-item>
@@ -203,6 +212,16 @@ export default function Home() {
                 <span key={i}>{u}</span>
               ))}
             </div>
+          </div>
+          <div className="sangra" data-sangra>
+            <Foto
+              src="/fotos/pressa.jpg"
+              alt="Pessoa olhando o celular com pressa"
+              formato="16x9"
+              className="foto-sangra"
+              revela={false}
+              sizes="100vw"
+            />
           </div>
           <div className="largura pressa-texto">
             <p data-revela>
@@ -326,6 +345,14 @@ export default function Home() {
             <ul className="golpes" data-grupo>
               {golpes.map((g, i) => (
                 <li key={g.titulo} data-item>
+                  <Foto
+                    src={`/fotos/golpe-${g.foto}.jpg`}
+                    alt={g.alt}
+                    formato="16x9"
+                    className="golpe-foto"
+                    revela={false}
+                    sizes="(min-width: 1024px) 30vw, (min-width: 641px) 50vw, 100vw"
+                  />
                   <span className="golpe-topo">
                     <span className="golpe-num">0{i + 1}</span>
                     <span className="etiqueta">{g.canal}</span>
@@ -381,6 +408,7 @@ export default function Home() {
         {/* 8. Já caiu */}
         <section className="secao" aria-labelledby="caiu">
           <div className="largura caiu">
+            <Foto src="/fotos/caiu.jpg" alt="Mulher falando ao telefone, preocupada" formato="4x5" />
             <div>
               <p className="rotulo" data-revela>
                 Já pagou ou já clicou?
@@ -391,13 +419,13 @@ export default function Home() {
               <p data-revela>
                 Depois do veredito, toque no botão de <strong>quem já pagou ou já clicou</strong>. O bot mostra o passo a passo.
               </p>
-            </div>
             <ol className="roteiro" data-grupo>
               <li data-item>Falar com o banco pelo número do verso do cartão.</li>
               <li data-item>Pedir a devolução do Pix (MED).</li>
               <li data-item>Registrar boletim de ocorrência.</li>
               <li data-item>Trocar as senhas.</li>
             </ol>
+            </div>
           </div>
         </section>
 
@@ -432,21 +460,29 @@ export default function Home() {
 
         {/* 10. Famílias */}
         <section className="secao familias" aria-labelledby="familias">
-          <div className="largura familias-caixa">
-            <h2 id="familias" className="titulo-grande" data-palavras>
-              <Palavras texto="Você não pode estar lá toda hora. O É golpe? pode." />
-            </h2>
-            <p data-revela>
-              Mande o link do bot para seus pais e avós. Ensine uma única coisa: na dúvida, encaminhe antes de pagar.
-            </p>
-            <div data-revela>
-              <Compartilhar />
+          <div className="largura familias-caixa com-foto">
+            <div>
+              <h2 id="familias" className="titulo-grande" data-palavras>
+                <Palavras texto="Você não pode estar lá toda hora. O É golpe? pode." />
+              </h2>
+              <p data-revela>
+                Mande o link do bot para seus pais e avós. Ensine uma única coisa: na dúvida, encaminhe antes de pagar.
+              </p>
+              <div data-revela>
+                <Compartilhar />
+              </div>
             </div>
+            <Foto src="/fotos/familias.jpg" alt="Casal de idosos acenando para o celular" formato="4x5" />
           </div>
         </section>
 
         {/* 11. Chamada final */}
         <section className="secao escura final" aria-labelledby="final">
+          <div className="final-fundo" aria-hidden="true">
+            <div className="final-fundo-camada" data-fundo-camada>
+              <Image src="/fotos/final.jpg" alt="" fill sizes="100vw" />
+            </div>
+          </div>
           <div className="largura">
             <h2 id="final" className="titulo-enorme" data-palavras>
               <Palavras texto="Na dúvida, pergunte antes de pagar." />
@@ -500,7 +536,7 @@ export default function Home() {
           </span>
           <span>Hack Brasil 2026 · Código aberto (MIT)</span>
           <a href={REPO}>GitHub</a>
-          <span>Todos os exemplos desta página são fictícios.</span>
+          <span>Todos os exemplos desta página são fictícios. Fotos ilustrativas do Unsplash.</span>
         </div>
       </footer>
 
