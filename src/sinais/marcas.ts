@@ -106,20 +106,24 @@ function ehOficial(host: string, marcas: Marca[]): Marca | undefined {
   return melhor?.m;
 }
 
-/** Termos genéricos demais para contar como imitação mesmo como token inteiro (ex.: banco.bradesco, original.com.br). */
-const TERMOS_GENERICOS_DOMINIO = new Set(["banco", "original"]);
+/** Termos genéricos ou domínios de terceiros que nunca devem contar como imitação de uma marca. */
+const TERMOS_GENERICOS_DOMINIO = new Set(["banco", "original", "neon", "uol"]);
 
 function palavrasDa(m: Marca): { amplas: string[]; exatas: string[] } {
   const norm = (s: string) => normalizar(s).replace(/[^a-z0-9]/g, "");
   const amplas = [...new Set(m.palavrasChave.map(norm).filter(Boolean))];
   const setAmplas = new Set(amplas);
-  // Nomes de domínio que não estão em palavrasChave (ex.: inter.co, cora.com.br, stone.com.br, fazenda.gov.br, nu.com.br)
-  // só casam como token inteiro: pega "inter-seguranca.com" e "receita-fazenda-restituicao.com", sem falsos positivos
-  // em "internet-segura.com.br" ou "decoracao-casa.com.br".
+  // Nomes de domínio raiz (sem subdomínio, evitando ex.: pagseguro.uol.com.br -> "uol") que não estão em
+  // palavrasChave (ex.: inter.co, cora.com.br, stone.com.br, fazenda.gov.br, nu.com.br) só casam como token
+  // inteiro: pega "inter-seguranca.com" e "receita-fazenda-restituicao.com", sem falsos positivos em
+  // "internet-segura.com.br", "decoracao-casa.com.br" ou "neon-luzes.com.br".
   const exatas = [
     ...new Set(
       m.dominios
-        .map((d) => norm(parse(d).domainWithoutSuffix ?? ""))
+        .map((d) => {
+          const parsed = parse(d);
+          return parsed.subdomain ? "" : norm(parsed.domainWithoutSuffix ?? "");
+        })
         .filter((p) => p.length > 0 && !setAmplas.has(p) && !TERMOS_GENERICOS_DOMINIO.has(p)),
     ),
   ];

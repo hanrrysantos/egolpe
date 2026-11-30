@@ -62,7 +62,7 @@ sequenceDiagram
 | `Sinal` | Interface de cada verificação: `verificar(extracao, ctx)`, nunca lança | sinais | `verificarSinais` |
 | `ResultadoSintese` | Nível, tipo e motivos escolhidos pelo modelo | síntese | guardas |
 | `Veredito` | Contrato com os adaptadores (`nivel`, `tipo`, `motivos`, `o_que_fazer`) | guardas | adaptadores |
-| `Marca` | Domínios oficiais, nome popular, palavras-chave, telefones, código do banco | `dados/bancos.json` e `dados/marcas.json` | sinais |
+| `Marca` | Domínios oficiais, nome popular, palavras-chave, telefones, códigos do banco (`codigoBanco`, `codigosBanco`), `hospedaTerceiros` | `dados/bancos.json` e `dados/marcas.json` | sinais |
 | `Roteiro` | Passos `antes` e `depois` por tipo de golpe | `dados/roteiros.json` | guardas, adaptador |
 | `CasoDeAvaliacao` | Caso sintético com nível e tipo esperados | `avaliacao/casos.json` | `avaliacao/rodar.ts` |
 

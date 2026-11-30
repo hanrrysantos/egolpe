@@ -91,8 +91,8 @@ describe("integridade da base de bancos (dados/bancos.json)", () => {
     }
   });
 
-  it("plataformas de pagamento abertas a terceiros estão marcadas com hospedaTerceiros", () => {
-    for (const id of ["asaas", "mercadopago", "picpay", "pagbank", "efi", "stone"]) {
+  it("plataformas e bancos com links de cobrança abertos a terceiros estão marcados com hospedaTerceiros", () => {
+    for (const id of ["asaas", "mercadopago", "picpay", "pagbank", "efi", "stone", "nubank", "inter", "cora"]) {
       const m = BANCOS.find((b) => b.id === id);
       expect(m?.hospedaTerceiros, `${id} precisa ter hospedaTerceiros: true`).toBe(true);
     }
@@ -205,6 +205,29 @@ const marcasSinteticas: Marca[] = [
     hospedaTerceiros: true,
   },
   {
+    id: "pagbank",
+    nome: "PagBank (PagSeguro)",
+    nomePopular: "PagBank",
+    categoria: "banco",
+    dominios: ["pagbank.com.br", "pagseguro.com.br", "pagseguro.uol.com.br"],
+    palavrasChave: ["pagbank", "pagseguro"],
+    telefones: [{ numero: "40031775", descricao: "Central fictícia" }],
+    codigoBanco: "290",
+    conferido: true,
+    hospedaTerceiros: true,
+  },
+  {
+    id: "neon",
+    nome: "Banco Neon",
+    nomePopular: "Neon",
+    categoria: "banco",
+    dominios: ["neon.com.br"],
+    palavrasChave: ["banconeon", "neonpagamentos"],
+    telefones: [{ numero: "08005806255", descricao: "SAC fictício" }],
+    codigoBanco: "536",
+    conferido: true,
+  },
+  {
     id: "receita",
     nome: "Receita Federal",
     nomePopular: "Receita Federal",
@@ -242,14 +265,18 @@ describe("sinais com base bancária e plataformas de pagamento (marcas sintétic
     expect(analisarHost("inter-seguranca.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "inter" } });
     expect(analisarHost("cora-conta.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "cora" } });
 
-    // Regressão: "banco" de banco.bradesco NÃO deve virar palavra-chave
+    // Regressão: "banco" de banco.bradesco e "uol" de pagseguro.uol.com.br NÃO devem virar palavra-chave
     expect(analisarHost("meu-banco-digital.test", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("www.uol.com.br", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("noticias.uol.com.br", marcasSinteticas).tipo).toBe("outro");
 
-    // Palavras comuns que contêm substrings curtas de marcas não geram falso positivo
+    // Palavras comuns que contêm ou igualam termos genéricos de marcas não geram falso positivo
     expect(analisarHost("internet-segura.test", marcasSinteticas).tipo).toBe("outro");
     expect(analisarHost("decoracao-casa.test", marcasSinteticas).tipo).toBe("outro");
     expect(analisarHost("gemstone.test", marcasSinteticas).tipo).toBe("outro");
     expect(analisarHost("produto-original.test", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("neon-luzes.com.br", marcasSinteticas).tipo).toBe("outro");
+    expect(analisarHost("banconeon-seguro.test", marcasSinteticas)).toMatchObject({ tipo: "imitacao", marca: { id: "neon" } });
   });
 
   it("link de plataforma de pagamento (hospedaTerceiros) NUNCA gera confirmação nem libera 🟢", async () => {
