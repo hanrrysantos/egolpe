@@ -1,6 +1,6 @@
 {
   "pix": {
-    "revisado": false,
+    "revisado": true,
     "passos": [
       "Fale com seu banco agora pelo número do verso do cartão ou pelo aplicativo oficial. Quanto antes você avisar, maior a chance de conseguir ajuda.",
       "Diga que fez um Pix por suspeita de golpe e peça a abertura do MED (Mecanismo Especial de Devolução). O banco vai avaliar o pedido.",
@@ -9,7 +9,7 @@
     ]
   },
   "boleto": {
-    "revisado": false,
+    "revisado": true,
     "passos": [
       "Fale agora com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e explique que pode ter pago um boleto falso.",
       "Pergunte ao banco se ainda é possível cancelar ou recuperar o pagamento.",
@@ -18,7 +18,7 @@
     ]
   },
   "outro_pagamento": {
-    "revisado": false,
+    "revisado": true,
     "passos": [
       "Fale agora com o banco ou serviço usado no pagamento, pelo aplicativo dele ou pelo telefone que está no cartão, na fatura ou no contrato. Não use contatos que vieram na mensagem.",
       "Explique como pagou e pergunte o que pode ser feito para recuperar o dinheiro ou proteger sua conta.",
@@ -27,7 +27,7 @@
     ]
   },
   "so_cliquei": {
-    "revisado": false,
+    "revisado": true,
     "passos": [
       "Feche a página e não digite senha, código de verificação nem dados do cartão nela.",
       "Se baixou algum arquivo, não o abra. Peça ajuda a uma pessoa de confiança para verificar o aparelho.",
@@ -35,7 +35,7 @@
     ]
   },
   "informei_dados": {
-    "revisado": false,
+    "revisado": true,
     "passos": [
       "Se informou dados do cartão, senha do banco ou um código de verificação, fale agora com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e peça o bloqueio.",
       "Não use o link da mensagem novamente. Abra você mesmo o aplicativo ou site oficial da conta afetada.",
