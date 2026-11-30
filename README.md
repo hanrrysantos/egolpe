@@ -146,6 +146,7 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 |---|---|---|
 | Canal | Bot API do Telegram | ✅ Decidido |
 | Landing page | Página web estática que leva ao bot | ✅ Decidido |
+| Animação da landing | GSAP (ScrollTrigger, `@gsap/react`) + Lenis (rolagem suave); desligada com "reduzir movimento" | ✅ Decidido |
 | Linguagem | TypeScript | ✅ Decidido |
 | Backend e site | Next.js (landing page + webhook do Telegram) | ✅ Decidido |
 | Modelo multimodal | Claude Haiku 5.5 vs. Claude Sonnet 5.5, comparados no conjunto de avaliação | ✅ Candidatos definidos |
