@@ -1,5 +1,5 @@
 import type { Evidencia, Marca, Sinal } from "@/src/nucleo/tipos";
-import { encontrarMarcaAlegada } from "./marcas";
+import { buscarBancoPorCodigo, codigosDaMarca, encontrarMarcaAlegada } from "./marcas";
 
 /** DV módulo 10 (pesos 2,1 da direita para a esquerda). */
 export function dvModulo10(campo: string): number {
@@ -71,10 +71,10 @@ export function criarSinalBoleto(marcas: Marca[]): Sinal {
               });
               continue;
             }
-            const doBanco = marcas.find((m) => m.codigoBanco === v.banco);
+            const doBanco = buscarBancoPorCodigo(v.banco, marcas);
             const nomeBanco = doBanco?.nomePopular;
-            const esperado = alegada?.codigoBanco;
-            if (alegada && esperado && esperado !== v.banco) {
+            const esperados = alegada ? codigosDaMarca(alegada) : [];
+            if (alegada && esperados.length > 0 && !esperados.includes(v.banco)) {
               out.push({
                 sinal: "boleto_banco",
                 resultado: "alerta",
@@ -82,7 +82,7 @@ export function criarSinalBoleto(marcas: Marca[]): Sinal {
                 alvo,
                 marca: alegada.id,
                 descricao: `o boleto é do banco ${nomeBanco ?? `de código ${v.banco}`}, mas a mensagem diz ser do ${alegada.nomePopular}`,
-                detalhes: { codigoBanco: v.banco, esperado },
+                detalhes: { codigoBanco: v.banco, esperado: esperados[0]! },
               });
             } else {
               out.push({
