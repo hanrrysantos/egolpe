@@ -11,7 +11,7 @@
   "boleto": {
     "revisado": false,
     "passos": [
-      "Ligue agora para o seu banco pelo número do verso do cartão e explique que pode ter pago um boleto falso.",
+      "Fale agora com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e explique que pode ter pago um boleto falso.",
       "Pergunte ao banco se ainda é possível cancelar ou recuperar o pagamento.",
       "Avise a empresa que você pretendia pagar, usando o site, aplicativo ou telefone oficial dela.",
       "Guarde o boleto e o comprovante e registre um boletim de ocorrência."
@@ -20,7 +20,7 @@
   "outro_pagamento": {
     "revisado": false,
     "passos": [
-      "Entre em contato agora com o banco ou serviço usado no pagamento, por um canal oficial.",
+      "Fale agora com o banco ou serviço usado no pagamento, pelo aplicativo dele ou pelo telefone que está no cartão, na fatura ou no contrato. Não use contatos que vieram na mensagem.",
       "Explique como pagou e pergunte o que pode ser feito para recuperar o dinheiro ou proteger sua conta.",
       "Guarde o comprovante e as mensagens relacionadas.",
       "Se houve prejuízo, registre um boletim de ocorrência."
@@ -37,9 +37,9 @@
   "informei_dados": {
     "revisado": false,
     "passos": [
+      "Se informou dados do cartão, senha do banco ou um código de verificação, fale agora com o seu banco pelo número do verso do cartão ou pelo aplicativo oficial e peça o bloqueio.",
       "Não use o link da mensagem novamente. Abra você mesmo o aplicativo ou site oficial da conta afetada.",
       "Se informou senha, troque-a agora. Se usa a mesma senha em outros lugares, troque-a neles também.",
-      "Se informou dados do cartão ou um código de verificação, contate o banco pelo número do verso do cartão e peça orientação e bloqueio, se necessário.",
       "Se informou CPF ou enviou foto de documento, não envie mais dados. Acompanhe suas contas no aplicativo oficial e avise seu banco se aparecer algo que você não reconhece.",
       "Se houve pagamento ou acesso indevido, guarde as mensagens e registre um boletim de ocorrência."
     ]
