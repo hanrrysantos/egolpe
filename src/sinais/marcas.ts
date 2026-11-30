@@ -73,12 +73,27 @@ export type AnaliseHost =
   | { tipo: "imitacao"; marca: Marca; motivo: string }
   | { tipo: "outro" };
 
+function casaHost(host: string, dominio: string, somenteHostExato?: boolean): boolean {
+  const dd = dominio.toLowerCase();
+  return somenteHostExato
+    ? host === dd || host === "www." + dd
+    : host === dd || host.endsWith("." + dd);
+}
+
+/** true só se o host pertence a um domínio conferido (em `dominios`) de uma marca com `conferido: true`. */
+export function dominioConferido(hostBruto: string, marca: Marca): boolean {
+  if (!marca.conferido) return false;
+  const host = hostBruto.toLowerCase().replace(/\.$/, "");
+  return marca.dominios.some((d) => casaHost(host, d, marca.somenteHostExato));
+}
+
 function ehOficial(host: string, marcas: Marca[]): Marca | undefined {
   let melhor: { m: Marca; tam: number } | undefined;
   for (const m of marcas) {
-    for (const d of m.dominios) {
+    const todos = m.dominiosNaoConferidos ? [...m.dominios, ...m.dominiosNaoConferidos] : m.dominios;
+    for (const d of todos) {
       const dd = d.toLowerCase();
-      if ((host === dd || host.endsWith("." + dd)) && dd.length > (melhor?.tam ?? 0)) melhor = { m, tam: dd.length };
+      if (casaHost(host, dd, m.somenteHostExato) && dd.length > (melhor?.tam ?? 0)) melhor = { m, tam: dd.length };
     }
   }
   return melhor?.m;

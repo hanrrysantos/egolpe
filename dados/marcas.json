@@ -260,13 +260,20 @@
     "nomePopular": "gov.br",
     "categoria": "governo",
     "dominios": [
-      "gov.br"
+      "gov.br",
+      "sso.acesso.gov.br",
+      "servicos.acesso.gov.br"
     ],
+    "dominiosNaoConferidos": [
+      "acesso.gov.br"
+    ],
+    "somenteHostExato": true,
     "palavrasChave": [
       "govbr"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.gov.br/"
   },
   {
     "id": "inss",
@@ -281,7 +288,8 @@
       "meuinss"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.gov.br/inss/"
   },
   {
     "id": "receita",
@@ -289,14 +297,18 @@
     "nomePopular": "Receita Federal",
     "categoria": "governo",
     "dominios": [
-      "receita.fazenda.gov.br",
+      "receita.fazenda.gov.br"
+    ],
+    "dominiosNaoConferidos": [
       "fazenda.gov.br"
     ],
     "palavrasChave": [
-      "receitafederal"
+      "receitafederal",
+      "receitafazenda"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.gov.br/receitafederal/"
   },
   {
     "id": "bcb",
@@ -312,7 +324,8 @@
       "bcb"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.bcb.gov.br/"
   },
   {
     "id": "detran",
@@ -320,12 +333,34 @@
     "nomePopular": "Detran",
     "categoria": "governo",
     "dominios": [
-      "detran.sp.gov.br",
-      "detran.rj.gov.br",
-      "detran.mg.gov.br",
-      "detran.pr.gov.br",
+      "detran.ac.gov.br",
+      "detran.al.gov.br",
+      "detran.am.gov.br",
+      "detran.ap.gov.br",
       "detran.ba.gov.br",
-      "detran.rs.gov.br"
+      "detran.ce.gov.br",
+      "detran.df.gov.br",
+      "detran.es.gov.br",
+      "detran.go.gov.br",
+      "detran.ma.gov.br",
+      "detran.mg.gov.br",
+      "transito.mg.gov.br",
+      "detran.ms.gov.br",
+      "detran.mt.gov.br",
+      "detran.pa.gov.br",
+      "detran.pb.gov.br",
+      "detran.pe.gov.br",
+      "detran.pi.gov.br",
+      "detran.pr.gov.br",
+      "detran.rj.gov.br",
+      "detran.rn.gov.br",
+      "detran.ro.gov.br",
+      "detran.rr.gov.br",
+      "detran.rs.gov.br",
+      "detran.sc.gov.br",
+      "detran.se.gov.br",
+      "detran.sp.gov.br",
+      "detran.to.gov.br"
     ],
     "palavrasChave": [
       "detran"
@@ -337,16 +372,19 @@
     "id": "serasa",
     "nome": "Serasa",
     "nomePopular": "Serasa",
-    "categoria": "governo",
+    "categoria": "outro",
     "dominios": [
-      "serasa.com.br",
+      "serasa.com.br"
+    ],
+    "dominiosNaoConferidos": [
       "serasaconsumidor.com.br"
     ],
     "palavrasChave": [
       "serasa"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.serasa.com.br/"
   },
   {
     "id": "tse",
@@ -360,7 +398,8 @@
       "tse"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.tse.jus.br/"
   },
   {
     "id": "correios",
@@ -375,7 +414,8 @@
       "sedex"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.correios.com.br/"
   },
   {
     "id": "jadlog",
@@ -389,7 +429,8 @@
       "jadlog"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.jadlog.com.br/"
   },
   {
     "id": "loggi",
@@ -403,7 +444,8 @@
       "loggi"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.loggi.com/"
   },
   {
     "id": "totalexpress",
@@ -417,7 +459,8 @@
       "totalexpress"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.totalexpress.com.br/"
   },
   {
     "id": "dhl",
@@ -431,7 +474,8 @@
       "dhl"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.dhl.com/br-pt/home.html"
   },
   {
     "id": "fedex",
@@ -445,7 +489,8 @@
       "fedex"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.fedex.com/pt-br/home.html"
   },
   {
     "id": "ups",
@@ -459,7 +504,8 @@
       "ups"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.ups.com/br/pt/Home.page"
   },
   {
     "id": "azulcargo",
@@ -467,13 +513,20 @@
     "nomePopular": "Azul Cargo",
     "categoria": "entrega",
     "dominios": [
+      "azulcargoexpress.com.br"
+    ],
+    "dominiosNaoConferidos": [
+      "azullogistica.com.br",
       "azulcargo.com.br"
     ],
     "palavrasChave": [
-      "azulcargo"
+      "azulcargo",
+      "azulcargoexpress",
+      "azullogistica"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.azulcargoexpress.com.br/"
   },
   {
     "id": "mercadolivre",
@@ -481,7 +534,9 @@
     "nomePopular": "Mercado Livre",
     "categoria": "loja",
     "dominios": [
-      "mercadolivre.com.br",
+      "mercadolivre.com.br"
+    ],
+    "dominiosNaoConferidos": [
       "mercadolivre.com",
       "mercadolibre.com"
     ],
@@ -490,7 +545,8 @@
       "mercadolibre"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.mercadolivre.com.br/"
   },
   {
     "id": "amazon",
@@ -498,14 +554,17 @@
     "nomePopular": "Amazon",
     "categoria": "loja",
     "dominios": [
-      "amazon.com.br",
+      "amazon.com.br"
+    ],
+    "dominiosNaoConferidos": [
       "amazon.com"
     ],
     "palavrasChave": [
       "amazon"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.amazon.com.br/"
   },
   {
     "id": "shopee",
@@ -519,7 +578,8 @@
       "shopee"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://shopee.com.br/"
   },
   {
     "id": "magalu",
@@ -527,7 +587,9 @@
     "nomePopular": "Magalu",
     "categoria": "loja",
     "dominios": [
-      "magazineluiza.com.br",
+      "magazineluiza.com.br"
+    ],
+    "dominiosNaoConferidos": [
       "magalu.com"
     ],
     "palavrasChave": [
@@ -535,7 +597,8 @@
       "magazineluiza"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.magazineluiza.com.br/"
   },
   {
     "id": "americanas",
@@ -543,14 +606,17 @@
     "nomePopular": "Americanas",
     "categoria": "loja",
     "dominios": [
-      "americanas.com.br",
+      "americanas.com.br"
+    ],
+    "dominiosNaoConferidos": [
       "americanas.com"
     ],
     "palavrasChave": [
       "americanas"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.americanas.com.br/"
   },
   {
     "id": "casasbahia",
@@ -564,7 +630,8 @@
       "casasbahia"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.casasbahia.com.br/"
   },
   {
     "id": "aliexpress",
@@ -578,7 +645,8 @@
       "aliexpress"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://pt.aliexpress.com/"
   },
   {
     "id": "shein",
@@ -592,7 +660,8 @@
       "shein"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://br.shein.com/"
   },
   {
     "id": "carrefour",
@@ -606,7 +675,8 @@
       "carrefour"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.carrefour.com.br/"
   },
   {
     "id": "havan",
@@ -620,7 +690,8 @@
       "havan"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.havan.com.br/"
   },
   {
     "id": "kabum",
@@ -634,7 +705,8 @@
       "kabum"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.kabum.com.br/"
   },
   {
     "id": "netshoes",
@@ -648,6 +720,7 @@
       "netshoes"
     ],
     "telefones": [],
-    "conferido": false
+    "conferido": true,
+    "fonte": "https://www.netshoes.com.br/"
   }
 ]

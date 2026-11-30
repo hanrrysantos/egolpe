@@ -67,7 +67,7 @@ sequenceDiagram
 
 ### Decisões
 
-- **`sem_resultado` ≠ `neutro` ≠ `confirmacao`.** Só `confirmacao` pode apoiar 🟢. `neutro` (ex.: não está no Safe Browsing) não é evidência de segurança. `sem_resultado` (RDAP fora do ar) não sustenta nada.
+- **`sem_resultado` ≠ `neutro` ≠ `confirmacao`.** Só `confirmacao` pode apoiar 🟢. `neutro` (ex.: não está no Safe Browsing) não é evidência de segurança. `sem_resultado` (RDAP fora do ar) não sustenta nada. Domínios em `Marca.dominiosNaoConferidos` evitam falso alerta de imitação mas nunca geram `confirmacao`; marcas com `Marca.somenteHostExato` (como `govbr`) só confirmam os hosts exatos listados.
 - **A síntese não escreve `o_que_fazer`.** Ela devolve `ResultadoSintese`; o núcleo copia `Roteiro.antes` do tipo escolhido (`src/nucleo/guardas.ts`).
 - **Guardas em código, depois do modelo** (`aplicarGuardas`): motivo sem evidência é descartado; 🟢 com qualquer `alerta` vira 🟡; 🔴/🟡 sem motivo vira 🟡 com motivo genérico; 🟢 sempre tem tipo `nenhum`.
 - **Falha nunca vira 🟢.** Erro, timeout ou recusa em qualquer etapa → `vereditoDeFalha()` (🟡 + orientação básica). `analisar()` nunca lança.
