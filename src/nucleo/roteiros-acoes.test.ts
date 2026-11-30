@@ -25,4 +25,9 @@ describe("roteiros por ação realizada", () => {
     expect(passos).toContain("empresa");
     expect(passos).toContain("Pergunte");
   });
+
+  it("dados informados cobre senha, cartão, código e documento", () => {
+    const passos = passosAposAcao("informei_dados").join(" ");
+    for (const dado of ["senha", "cartão", "código", "CPF", "documento"]) expect(passos).toContain(dado);
+  });
 });
