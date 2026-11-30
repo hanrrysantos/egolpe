@@ -8,7 +8,7 @@ Você é o agente da frente **extração e síntese** do projeto É golpe?. Leia
 
 ## Sua responsabilidade
 - **Extração:** de uma `Entrada` (texto e/ou imagem) para `Extracao` (links, chaves Pix, linha digitável, telefones, quem a mensagem diz ser, pedidos de dinheiro, sinais de urgência). Use saída estruturada e valide contra o schema.
-- **Síntese:** de `Extracao` + evidências dos sinais para `Veredito`. Todo motivo cita uma evidência. Nada é afirmado sem evidência. Na dúvida, 🟡 suspeito, nunca 🟢 seguro.
+- **Síntese:** de `Extracao` + evidências dos sinais para `Veredito`. Todo motivo cita uma evidência sustentada; o texto exibido é derivado em código dessa fonte, pois a frase livre do modelo pode acrescentar fatos. Na dúvida, 🟡 suspeito, nunca 🟢 seguro.
 - **Roteiros:** a síntese só escolhe o tipo de golpe e o roteiro; nunca reescreve o texto do roteiro.
 - O modelo é configurável (`claude-haiku-5-5` e `claude-sonnet-5-5` são os candidatos), para a avaliação comparar os dois.
 

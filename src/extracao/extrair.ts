@@ -76,11 +76,19 @@ export function hostNoTexto(host: string, textoMinusculo: string): boolean {
  */
 export function manterSoOQueEstaNoTexto(extracao: Extracao, texto: string): Extracao {
   const t = normalizar(texto);
+  const frases = texto.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])|\n+/u).map((frase) => frase.trim()).filter(Boolean);
   const tMinusculo = texto.toLowerCase();
   const digitos = soDigitos(texto);
   const estaNoTexto = (s: string) => {
     const n = normalizar(s);
     return n !== "" && t.includes(n);
+  };
+  // Evidência literal precisa manter o contexto da frase, inclusive negações.
+  const fraseCompleta = (trecho: string): string | undefined => {
+    const n = normalizar(trecho);
+    if (!n || !t.includes(n)) return undefined;
+    const correspondencias = frases.filter((frase) => normalizar(frase).includes(n));
+    return correspondencias.length === 1 ? correspondencias[0] : undefined;
   };
   const digitosNoTexto = (s: string) => {
     const d = soDigitos(s);
@@ -96,8 +104,8 @@ export function manterSoOQueEstaNoTexto(extracao: Extracao, texto: string): Extr
       const k = chaveChavePix(c);
       return /^\d+$/.test(k) ? digitosNoTexto(k) : tMinusculo.includes(k);
     }),
-    trechos: extracao.trechos.filter(estaNoTexto),
-    urgencia: extracao.urgencia.filter(estaNoTexto),
+    trechos: extracao.trechos.map(fraseCompleta).filter((frase): frase is string => frase !== undefined),
+    urgencia: extracao.urgencia.map(fraseCompleta).filter((frase): frase is string => frase !== undefined),
     ...(extracao.valor !== undefined && !estaNoTexto(extracao.valor) ? { valor: undefined } : {}),
   };
 }

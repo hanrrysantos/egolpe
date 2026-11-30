@@ -7,7 +7,7 @@ Bot no Telegram que analisa mensagens, prints e links suspeitos e diz, em lingua
 > Projeto desenvolvido para o **Hack Brasil 2026**, trilha **Cibersegurança**.
 
 - **Bot:** [@EGolpeBot](https://t.me/EGolpeBot)
-- **Site:** _(a definir)_
+- **Site:** [egolpe.vercel.app](https://egolpe.vercel.app)
 - **Vídeo de demonstração:** _(a definir)_
 
 ## O problema
@@ -74,7 +74,7 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
    - destino real de links encurtados;
    - presença em listas públicas de phishing;
    - no boleto, se o banco codificado na linha digitável bate com o emissor alegado.
-4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), os motivos com as evidências encontradas e um roteiro do que fazer agora. Um botão **"Já paguei / já cliquei"** mostra o roteiro para quem já caiu no golpe: falar com o banco, pedir a devolução pelo Pix (MED), registrar boletim de ocorrência e trocar senhas.
+4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. A síntese recupera o trecho completo da mensagem antes de citá-lo, para preservar negações. Em desenvolvimento, os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. Em produção, o botão anterior continua ativo até a equipe revisar todos os novos roteiros. Depois da revisão, MED aparecerá apenas no caminho de Pix.
 
 ### Por que não simplesmente perguntar a um chatbot de IA?
 
@@ -82,8 +82,8 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 |---|---|---|
 | Verifica domínio, links e boleto | ❌ Opina com base no texto | ✅ Consulta fontes e regras verificáveis |
 | Veredito | Pode inventar justificativas | Só afirma o que as verificações sustentam |
-| O que fazer depois | Varia a cada resposta | Roteiro revisado para cada tipo de golpe |
-| Precisão | Desconhecida | Medida e publicada (ver [Avaliação](#avaliação)) |
+| O que fazer depois | Varia a cada resposta | Passos fixos; novos caminhos por ação aguardam revisão da equipe para entrar em produção |
+| Precisão | Desconhecida | Medição real com 105 casos sintéticos, detalhada abaixo |
 | Para quem não sabe formular a pergunta | Exige saber o que perguntar | Basta encaminhar ou mandar um print |
 
 ### Golpes cobertos
@@ -158,25 +158,26 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 
 ## Avaliação
 
-_(a preencher)_
+O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints. Em 30/11/2026, após as mudanças na síntese e no prompt desta PR, o núcleo foi avaliado diretamente com os dois modelos reais, sem passar pelo Telegram:
 
-Conjunto de cerca de 100 mensagens sintéticas, entre golpes e mensagens legítimas parecidas (avisos reais de banco, rastreios reais), com a taxa de acerto do bot por nível de veredito.
+| Métrica | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---:|---:|
+| Acerto geral (nível exato) | 66,7% (70/105) | 84,8% (89/105) |
+| Golpes identificados como golpe | 96,7% (58/60) | 96,7% (58/60) |
+| Mensagens legítimas identificadas como seguras | 8,6% (3/35) | 62,9% (22/35) |
+| Golpes marcados como seguros | 0 | 0 |
+| Falhas técnicas | 0 | 0 |
 
-| Métrica | Resultado |
-|---|---|
-| Acerto geral | — |
-| Golpes identificados como golpe | — |
-| Mensagens legítimas identificadas como seguras | — |
+O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensagens legítimas. Nos dois modelos, dois golpes foram classificados como 🟡, incluindo um SMS de falsa central. O conjunto sintético não mede o desempenho com prints ou mensagens reais. Não existe avaliação completa anterior comparável para atribuir as divergências a esta mudança de prompt. Consulte a [análise desta execução](docs/avaliacao-pr6.md).
 
 ## Como usar
-
-_(em breve: preenchido quando houver código)_
 
 ### Usando o bot
 
 1. Abra o bot no Telegram: [@EGolpeBot](https://t.me/EGolpeBot)
 2. Envie a mensagem suspeita: texto, print ou link.
-3. Leia o veredito e siga o roteiro do que fazer.
+3. Leia o veredito e siga os passos mostrados.
+4. Se já pagou ou clicou, toque no botão de orientação. Os botões separados por ação só aparecerão em produção depois da revisão humana dos novos roteiros. A escolha não é inferida pelo bot.
 
 ### Rodando localmente
 
@@ -184,9 +185,10 @@ _(em breve: preenchido quando houver código)_
 # Node 20+
 npm install
 cp .env.example .env   # preencha as chaves
-npm run dev            # landing e webhook em http://localhost:3000
+npm run dev                 # landing e webhook em http://localhost:3000
 npm test                    # testes, sem rede
 npm run typecheck           # checagem de tipos
+npm run build               # build de produção
 npm run atualizar-openphish # atualiza o feed local do OpenPhish
 npm run avaliar             # avaliação (chama a API do Claude; gasta cota)
 ```

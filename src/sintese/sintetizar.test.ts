@@ -64,8 +64,8 @@ describe("sintetizar", () => {
     expect(r.tipo).toBe("falso_parente");
     expect(r.motivos.map((m) => m.texto)).toEqual([
       "A pessoa diz que trocou de número.",
-      "Pede um Pix alto.",
-      "O site é muito novo.",
+      "A mensagem pede um Pix.",
+      "O site foi criado há 3 dias.",
     ]);
   });
 
@@ -83,7 +83,70 @@ describe("sintetizar", () => {
       },
     });
     const r = await sintetizar(extracaoParente, [neutroLista], deps(cliente));
-    expect(r.motivos).toEqual([{ texto: "Troca de número.", evidencia: "troquei de número" }]);
+    expect(r.motivos).toEqual([{ texto: "A pessoa diz que trocou de número.", evidencia: "Oi mãe, troquei de número" }]);
+  });
+
+  it("não repete afirmação livre sobre o destino do Pix ou o valor", async () => {
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "golpe", tipo: "falso_parente", motivos: [
+        { texto: "O Pix vai para o número novo do filho.", evidencia: "faz um Pix de R$ 1.850,00" },
+        { texto: "O valor é alto e já saiu da conta.", evidencia: "R$ 1.850,00" },
+      ],
+    } });
+    const r = await sintetizar(extracaoParente, [], deps(cliente));
+    expect(r.motivos.map((m) => m.texto)).toEqual(["A mensagem pede um Pix.", "A mensagem menciona este valor."]);
+    expect(r.motivos.map((m) => m.texto).join(" ")).not.toMatch(/número novo|alto|saiu da conta/);
+  });
+
+  it("não transforma negações em pedido de Pix ou troca de número", async () => {
+    const extracao = { ...extracaoParente, trechos: ["Pague o boleto; não faça Pix", "Não trocou de número"] };
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [
+        { texto: "Pede Pix.", evidencia: "faça Pix" },
+        { texto: "Trocou de número.", evidencia: "Não trocou de número" },
+      ],
+    } });
+    const r = await sintetizar(extracao, [], deps(cliente));
+    expect(r.motivos.map((m) => m.texto)).toEqual([
+      "A mensagem diz: “Pague o boleto; não faça Pix”.",
+      "A mensagem diz: “Não trocou de número”.",
+    ]);
+    expect(r.motivos[0]?.evidencia).toBe("Pague o boleto; não faça Pix");
+  });
+
+  it.each([
+    "Nunca, em hipótese alguma, faça Pix para ninguém",
+    "O banco nunca vai pedir que você faça Pix",
+  ])("não chama de pedido de Pix uma orientação negativa distante: %s", async (frase) => {
+    const extracao = { ...extracaoParente, trechos: [frase] };
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [{ evidencia: frase }],
+    } });
+    const r = await sintetizar(extracao, [], deps(cliente));
+    expect(r.motivos).toEqual([{ texto: `A mensagem diz: “${frase}”.`, evidencia: frase }]);
+    expect(r.motivos[0]?.texto).not.toBe("A mensagem pede um Pix.");
+  });
+
+  it("não atribui pedido de pagamento a uma chave Pix apenas citada", async () => {
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [
+        { texto: "Pede Pix para esta chave.", evidencia: extracaoParente.chavesPix[0]!.valor },
+      ],
+    } });
+    const r = await sintetizar(extracaoParente, [], deps(cliente));
+    expect(r.motivos[0]?.texto).toBe("A mensagem menciona esta chave Pix.");
+  });
+
+  it("link citado não vira site oficial sem sinal de confirmação", async () => {
+    const extracao = { ...extracaoParente, links: ["https://banco-falso.test/pagar"] };
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [
+        { texto: "O site é oficial e seguro.", evidencia: "https://banco-falso.test/pagar" },
+      ],
+    } });
+    const r = await sintetizar(extracao, [], deps(cliente));
+    expect(r.motivos[0]?.texto).toBe("A mensagem traz este link.");
+    expect(r.motivos[0]?.texto).not.toContain("oficial");
   });
 
   it("limita a 4 motivos", async () => {
@@ -155,7 +218,7 @@ describe("sintetizar", () => {
     expect(r).toEqual({
       nivel: "seguro",
       tipo: "nenhum",
-      motivos: [{ texto: "O link é do site oficial.", evidencia: "o link é do site oficial do Banco Exemplo" }],
+      motivos: [{ texto: "O link é do site oficial do Banco Exemplo.", evidencia: "o link é do site oficial do Banco Exemplo" }],
     });
   });
 
@@ -238,6 +301,7 @@ describe("sintetizar", () => {
     });
     const r = await sintetizar(extracao, [], deps(cliente));
     expect(r.motivos).toHaveLength(1);
+    expect(r.motivos[0]).toEqual({ texto: "A mensagem diz: “clique <aqui> agora”.", evidencia: "clique <aqui> agora" });
   });
 
   it("lança em recusa, max_tokens e saída fora do schema", async () => {

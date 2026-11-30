@@ -4,7 +4,6 @@ import type { Evidencia, Extracao, Motivo } from "@/src/nucleo/tipos";
 import type { SinteseModelo } from "./prompt";
 
 export const MAX_MOTIVOS = 4;
-const MAX_TEXTO_MOTIVO = 300;
 /** Citação parcial de um trecho da mensagem: curta demais ("a", "pix") casaria com qualquer coisa. */
 const MIN_CITACAO_PARCIAL = 8;
 const MIN_PALAVRAS_CITACAO_PARCIAL = 2;
@@ -25,6 +24,10 @@ export interface FontesDeEvidencia {
 
 function normalizarTodas(lista: string[]): string[] {
   return lista.map(normalizar).filter((f) => f.length > 0);
+}
+
+function desfazerEscapes(texto: string): string {
+  return texto.replace(/\\u003c/gi, "<").replace(/\\u003e/gi, ">");
 }
 
 export function fontesDeEvidencia(extracao: Extracao, evidencias: Evidencia[]): FontesDeEvidencia {
@@ -57,7 +60,7 @@ function contemFonteInteira(ev: string, f: string): boolean {
  *   "esse número não é o da central oficial do Itaú".
  */
 export function evidenciaSustentada(evidencia: string, fontes: FontesDeEvidencia): boolean {
-  const ev = normalizar(evidencia.replace(/\\u003c/gi, "<").replace(/\\u003e/gi, ">"));
+  const ev = normalizar(desfazerEscapes(evidencia));
   if (ev.length === 0) return false;
   const parcialOk = ev.length >= MIN_CITACAO_PARCIAL && ev.split(" ").length >= MIN_PALAVRAS_CITACAO_PARCIAL;
   return (
@@ -67,6 +70,73 @@ export function evidenciaSustentada(evidencia: string, fontes: FontesDeEvidencia
   );
 }
 
+/** Recupera a fonte inteira; uma citação parcial nunca é exibida fora do contexto original. */
+export function fonteCompleta(evidencia: string, extracao: Extracao, evidencias: Evidencia[]): string | undefined {
+  const ev = normalizar(desfazerEscapes(evidencia));
+  if (!ev) return undefined;
+  const sinais = evidencias.filter((e) => e.resultado === "alerta" || e.resultado === "confirmacao");
+  const sinalExato = sinais.find((e) => normalizar(e.descricao) === ev);
+  if (sinalExato) return sinalExato.descricao;
+  const sinalParcial = sinais.filter((e) => {
+    const fonte = normalizar(e.descricao);
+    return (contemFonteInteira(ev, fonte) || (fonte.includes(ev) && ev.length >= fonte.length * COBERTURA_MIN_SINAL));
+  });
+  if (sinalParcial.length === 1) return sinalParcial[0]!.descricao;
+  if (sinalParcial.length > 1) return undefined;
+
+  const itens = [
+    ...extracao.links,
+    ...extracao.chavesPix.map((c) => c.valor),
+    ...extracao.telefones.map((t) => t.numero),
+    ...extracao.linhasDigitaveis,
+  ];
+  const item = itens.find((i) => normalizar(i) === ev);
+  if (item) return item;
+  if (extracao.valor && normalizar(extracao.valor) === ev) return extracao.valor;
+
+  const trechos = [...extracao.trechos, ...extracao.urgencia];
+  const parcialOk = ev.length >= MIN_CITACAO_PARCIAL && ev.split(" ").length >= MIN_PALAVRAS_CITACAO_PARCIAL;
+  const parciais = trechos.filter((t) => normalizar(t).includes(ev) && (parcialOk || normalizar(t) === ev));
+  if (parciais.length === 0) return undefined;
+  const maior = [...parciais].sort((a, b) => b.length - a.length)[0]!;
+  // Se a mesma frase aparece em contextos diferentes, não escolha um ao acaso.
+  return parciais.every((t) => normalizar(maior).includes(normalizar(t))) ? maior : undefined;
+}
+
+/** Explicação fixa baseada na fonte conferida, sem texto livre do modelo. */
+export function textoSustentado(evidencia: string, extracao: Extracao, evidencias: Evidencia[]): string {
+  const evidenciaLegivel = desfazerEscapes(evidencia);
+  const ev = normalizar(evidenciaLegivel);
+  // Uma negação distante também pode inverter o sentido de "faça Pix" ou "troquei de número".
+  const temNegacao = /\b(?:nao|nunca|nem|jamais)\b/.test(ev);
+  const sinal = evidencias.find((e) =>
+    (e.resultado === "alerta" || e.resultado === "confirmacao") &&
+    (contemFonteInteira(ev, normalizar(e.descricao)) ||
+      (normalizar(e.descricao).includes(ev) && ev.length >= normalizar(e.descricao).length * COBERTURA_MIN_SINAL)),
+  );
+  if (sinal) return `${sinal.descricao.charAt(0).toUpperCase()}${sinal.descricao.slice(1).replace(/[.!?]+$/, "")}.`;
+
+  if (extracao.links.some((l) => normalizar(l) === ev)) return "A mensagem traz este link.";
+  if (extracao.linhasDigitaveis.some((l) => normalizar(l) === ev)) return "A mensagem traz este boleto.";
+  if (extracao.chavesPix.some((c) => normalizar(c.valor) === ev)) {
+    return "A mensagem menciona esta chave Pix.";
+  }
+  const telefone = extracao.telefones.find((t) => normalizar(t.numero) === ev);
+  if (telefone) return telefone.contexto === "ligar_para" ? "A mensagem pede contato neste número." : "A mensagem menciona este número.";
+  if (extracao.valor && normalizar(extracao.valor) === ev) return "A mensagem menciona este valor.";
+  if (!temNegacao && extracao.remetente?.trocouDeNumero &&
+      /\b(?:troquei|trocou|trocar|troque)\s+(?:de\s+)?numero\b|\bnumero novo\b/.test(ev)) {
+    return "A pessoa diz que trocou de número.";
+  }
+  if (extracao.pedeDinheiro && !temNegacao) {
+    const pedido = /\b(?:faz|faca|mande|envie|pague|preciso de|consegue fazer)\b[^.!?;\n]{0,45}\bpix\b/g;
+    if (pedido.test(ev)) return "A mensagem pede um Pix.";
+  }
+  const semAspas = evidenciaLegivel.replace(/^[“”«»"']+|[“”«»"']+$/g, "");
+  if (semAspas.length > 220) return "A mensagem contém este trecho.";
+  return `A mensagem diz: “${semAspas}”.`;
+}
+
 /**
  * Verificação em código da saída do modelo (antes de `aplicarGuardas`, que o núcleo roda depois):
  * - descarta motivos cuja evidência não está na extração nem nas descrições de alerta/confirmação;
@@ -74,10 +144,10 @@ export function evidenciaSustentada(evidencia: string, fontes: FontesDeEvidencia
  * - "seguro" exige ao menos um motivo sustentado e nenhum impedimento (as mesmas regras de `aplicarGuardas`).
  */
 export function verificarSintese(saida: SinteseModelo, extracao: Extracao, evidencias: Evidencia[]): ResultadoSintese {
-  const fontes = fontesDeEvidencia(extracao, evidencias);
   let motivos: Motivo[] = saida.motivos
-    .map((m) => ({ texto: m.texto.trim().slice(0, MAX_TEXTO_MOTIVO), evidencia: m.evidencia.trim() }))
-    .filter((m) => m.texto !== "" && evidenciaSustentada(m.evidencia, fontes))
+    .map((m) => fonteCompleta(m.evidencia.trim(), extracao, evidencias))
+    .filter((e): e is string => e !== undefined)
+    .map((evidencia) => ({ texto: textoSustentado(evidencia, extracao, evidencias), evidencia }))
     .slice(0, MAX_MOTIVOS);
 
   let nivel = saida.nivel;

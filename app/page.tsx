@@ -62,7 +62,7 @@ const golpes = [
 const comparacao = [
   { item: "Confere site, link e boleto", outro: "Opina pelo texto", nosso: "Consulta fontes verificáveis" },
   { item: "Veredito", outro: "Pode inventar justificativas", nosso: "Só afirma o que consegue mostrar" },
-  { item: "O que fazer depois", outro: "Muda a cada resposta", nosso: "Roteiro revisado para cada golpe" },
+  { item: "O que fazer depois", outro: "Muda a cada resposta", nosso: "Passos fixos para cada golpe" },
   { item: "Para quem não sabe perguntar", outro: "Exige saber o que perguntar", nosso: "Basta encaminhar ou mandar um print" },
 ];
 
@@ -389,7 +389,7 @@ export default function Home() {
               <Palavras texto="Ainda dá para agir." />
             </h2>
               <p data-revela>
-                No veredito há um botão <strong>“Já paguei / já cliquei”</strong>. Ele mostra o passo a passo.
+                Depois do veredito, toque no botão de <strong>quem já pagou ou já clicou</strong>. O bot mostra o passo a passo.
               </p>
             </div>
             <ol className="roteiro" data-grupo>

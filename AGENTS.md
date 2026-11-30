@@ -55,9 +55,9 @@ Contrato entre o núcleo e os adaptadores (chaves em português, como no README)
 ```
 
 - Todo item de `motivos` precisa de `evidencia` concreta (trecho da mensagem ou resultado de um sinal).
-- `o_que_fazer` vem de roteiros revisados por tipo de golpe, não é texto livre gerado a cada resposta. A síntese só escolhe o roteiro; nunca reescreve o texto.
-- Cada tipo de golpe tem **dois roteiros**: "ainda não fez nada" (mostrado no veredito) e "já pagou / já clicou" (aberto pelo botão "Já paguei / já cliquei": banco, devolução pelo Pix via MED, boletim de ocorrência, troca de senhas).
-- Os roteiros ficam num arquivo de texto fixo no repositório, escritos pela frente de interface e experiência e revisados pela equipe e, de preferência, por alguém do público-alvo. Mudança em roteiro passa pela mesma revisão.
+- `o_que_fazer` vem de roteiros fixos por tipo de golpe, não é texto livre gerado a cada resposta. A síntese só escolhe o roteiro; nunca reescreve o texto. Os roteiros ainda marcados `revisado: false` aguardam revisão da equipe antes da publicação da mudança.
+- Cada tipo de golpe mantém dois roteiros em `dados/roteiros.json`: "ainda não fez nada" (mostrado no veredito) e o roteiro geral "depois" (compatibilidade com botões antigos). Após revisão humana, os botões **"Já paguei"** e **"Já cliquei"** perguntarão o que a pessoa fez e usarão `dados/roteiros-acoes.json` e `dados/roteiros-complementos.json`: Pix, boleto, outro pagamento, só abriu o link ou informou dados. Em produção, o fluxo novo fica bloqueado enquanto qualquer roteiro novo estiver com `revisado: false`. MED só no caminho de Pix; nunca infira a ação realizada da mensagem suspeita.
+- Os roteiros ficam em arquivos fixos no repositório, escritos pela frente de interface e experiência e revisados pela equipe e, de preferência, por alguém do público-alvo. `revisado: false` significa que essa revisão ainda está pendente. Mudança em roteiro passa pela mesma revisão.
 - Mudar este contrato exige atualizar o README e todos os adaptadores.
 
 ## Regras invioláveis
