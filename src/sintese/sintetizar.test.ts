@@ -114,6 +114,19 @@ describe("sintetizar", () => {
     expect(r.motivos[0]?.evidencia).toBe("Pague o boleto; não faça Pix");
   });
 
+  it.each([
+    "Nunca, em hipótese alguma, faça Pix para ninguém",
+    "O banco nunca vai pedir que você faça Pix",
+  ])("não chama de pedido de Pix uma orientação negativa distante: %s", async (frase) => {
+    const extracao = { ...extracaoParente, trechos: [frase] };
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [{ evidencia: frase }],
+    } });
+    const r = await sintetizar(extracao, [], deps(cliente));
+    expect(r.motivos).toEqual([{ texto: `A mensagem diz: “${frase}”.`, evidencia: frase }]);
+    expect(r.motivos[0]?.texto).not.toBe("A mensagem pede um Pix.");
+  });
+
   it("não atribui pedido de pagamento a uma chave Pix apenas citada", async () => {
     const { cliente } = clienteFalso({ corpo: {
       nivel: "suspeito", tipo: "outro", motivos: [

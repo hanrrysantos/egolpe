@@ -107,6 +107,8 @@ export function fonteCompleta(evidencia: string, extracao: Extracao, evidencias:
 export function textoSustentado(evidencia: string, extracao: Extracao, evidencias: Evidencia[]): string {
   const evidenciaLegivel = desfazerEscapes(evidencia);
   const ev = normalizar(evidenciaLegivel);
+  // Uma negação distante também pode inverter o sentido de "faça Pix" ou "troquei de número".
+  const temNegacao = /\b(?:nao|nunca|nem|jamais)\b/.test(ev);
   const sinal = evidencias.find((e) =>
     (e.resultado === "alerta" || e.resultado === "confirmacao") &&
     (contemFonteInteira(ev, normalizar(e.descricao)) ||
@@ -122,19 +124,13 @@ export function textoSustentado(evidencia: string, extracao: Extracao, evidencia
   const telefone = extracao.telefones.find((t) => normalizar(t.numero) === ev);
   if (telefone) return telefone.contexto === "ligar_para" ? "A mensagem pede contato neste número." : "A mensagem menciona este número.";
   if (extracao.valor && normalizar(extracao.valor) === ev) return "A mensagem menciona este valor.";
-  if (extracao.remetente?.trocouDeNumero &&
-      /\b(?:troquei|trocou|trocar|troque)\s+(?:de\s+)?numero\b|\bnumero novo\b/.test(ev) &&
-      !/\b(?:nao|nunca|nem|jamais)\b.{0,30}(?:troquei|trocou|trocar|troque|numero novo)/.test(ev)) {
+  if (!temNegacao && extracao.remetente?.trocouDeNumero &&
+      /\b(?:troquei|trocou|trocar|troque)\s+(?:de\s+)?numero\b|\bnumero novo\b/.test(ev)) {
     return "A pessoa diz que trocou de número.";
   }
-  if (extracao.pedeDinheiro) {
+  if (extracao.pedeDinheiro && !temNegacao) {
     const pedido = /\b(?:faz|faca|mande|envie|pague|preciso de|consegue fazer)\b[^.!?;\n]{0,45}\bpix\b/g;
-    for (const achado of ev.matchAll(pedido)) {
-      const antes = ev.slice(Math.max(0, achado.index - 20), achado.index);
-      if (!/\b(?:nao|nunca|nem|jamais)\b/.test(antes) && !/\b(?:nao|nunca|nem|jamais)\b/.test(achado[0])) {
-        return "A mensagem pede um Pix.";
-      }
-    }
+    if (pedido.test(ev)) return "A mensagem pede um Pix.";
   }
   const semAspas = evidenciaLegivel.replace(/^[“”«»"']+|[“”«»"']+$/g, "");
   if (semAspas.length > 220) return "A mensagem contém este trecho.";
