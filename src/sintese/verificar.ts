@@ -89,11 +89,8 @@ export function textoSustentado(evidencia: string, extracao: Extracao, evidencia
   const telefone = extracao.telefones.find((t) => normalizar(t.numero) === ev);
   if (telefone) return telefone.contexto === "ligar_para" ? "A mensagem pede contato neste número." : "A mensagem menciona este número.";
   if (extracao.valor && normalizar(extracao.valor) === ev) return "A mensagem menciona este valor.";
-  if (extracao.remetente?.trocouDeNumero && /troquei de n[uú]mero|trocou de n[uú]mero|n[uú]mero novo/i.test(evidencia)) {
-    return "A mensagem diz que a pessoa trocou de número.";
-  }
-  if (extracao.pedeDinheiro && /\bpix\b/i.test(evidencia)) return "A mensagem pede um Pix.";
-  const citado = evidencia.length > 220 ? `${evidencia.slice(0, 217)}…` : evidencia;
+  const semAspas = evidencia.replace(/^[“”«»"']+|[“”«»"']+$/g, "");
+  const citado = semAspas.length > 220 ? `${semAspas.slice(0, 217)}…` : semAspas;
   return `A mensagem diz: “${citado}”.`;
 }
 

@@ -63,8 +63,8 @@ describe("sintetizar", () => {
     expect(r.nivel).toBe("golpe");
     expect(r.tipo).toBe("falso_parente");
     expect(r.motivos.map((m) => m.texto)).toEqual([
-      "A mensagem diz que a pessoa trocou de número.",
-      "A mensagem pede um Pix.",
+      "A mensagem diz: “troquei de numero”.",
+      "A mensagem diz: “faz um Pix de R$ 1.850,00”.",
       "O site foi criado há 3 dias.",
     ]);
   });
@@ -83,7 +83,7 @@ describe("sintetizar", () => {
       },
     });
     const r = await sintetizar(extracaoParente, [neutroLista], deps(cliente));
-    expect(r.motivos).toEqual([{ texto: "A mensagem diz que a pessoa trocou de número.", evidencia: "troquei de número" }]);
+    expect(r.motivos).toEqual([{ texto: "A mensagem diz: “troquei de número”.", evidencia: "troquei de número" }]);
   });
 
   it("não repete afirmação livre sobre o destino do Pix ou o valor", async () => {
@@ -94,8 +94,23 @@ describe("sintetizar", () => {
       ],
     } });
     const r = await sintetizar(extracaoParente, [], deps(cliente));
-    expect(r.motivos.map((m) => m.texto)).toEqual(["A mensagem pede um Pix.", "A mensagem menciona este valor."]);
+    expect(r.motivos.map((m) => m.texto)).toEqual(["A mensagem diz: “faz um Pix de R$ 1.850,00”.", "A mensagem menciona este valor."]);
     expect(r.motivos.map((m) => m.texto).join(" ")).not.toMatch(/número novo|alto|saiu da conta/);
+  });
+
+  it("não transforma negações em pedido de Pix ou troca de número", async () => {
+    const extracao = { ...extracaoParente, trechos: ["Pague o boleto; não faça Pix", "Não trocou de número"] };
+    const { cliente } = clienteFalso({ corpo: {
+      nivel: "suspeito", tipo: "outro", motivos: [
+        { texto: "Pede Pix.", evidencia: "não faça Pix" },
+        { texto: "Trocou de número.", evidencia: "Não trocou de número" },
+      ],
+    } });
+    const r = await sintetizar(extracao, [], deps(cliente));
+    expect(r.motivos.map((m) => m.texto)).toEqual([
+      "A mensagem diz: “não faça Pix”.",
+      "A mensagem diz: “Não trocou de número”.",
+    ]);
   });
 
   it("link citado não vira site oficial sem sinal de confirmação", async () => {
