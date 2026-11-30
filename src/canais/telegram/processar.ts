@@ -1,6 +1,7 @@
 import { analisar as analisarNucleo } from "@/src/nucleo/analisar";
 import { descreverErro } from "@/src/nucleo/log";
 import { ORIENTACAO_BASICA, passosDepois } from "@/src/nucleo/roteiros";
+import { passosAposAcao } from "@/src/nucleo/roteiros-acoes";
 import type { Entrada, Imagem, Veredito } from "@/src/nucleo/tipos";
 import { mensagemLimite, verificarLimite, type DepsLimite, type ResultadoLimite } from "@/src/limite/limite";
 import type { ApiTelegram } from "./api";
@@ -8,14 +9,17 @@ import { bytesParaBase64, classificarMensagem, LIMITE_IMAGEM_BYTES, montarEntrad
 import {
   escaparHtml,
   formatarDepois,
+  formatarMenuAcao,
   formatarOrientacaoBasica,
   formatarVeredito,
+  interpretarCallbackAcao,
   MSG_ANALISANDO,
   MSG_AUDIO,
   MSG_BOAS_VINDAS,
   MSG_FALHA_IMAGEM,
   MSG_IMAGEM_GRANDE,
   MSG_OUTRO,
+  tecladoDepoisDeClicar,
   tipoDoCallback,
 } from "./formatar";
 import type { TgCallbackQuery, TgMensagem, TgUpdate } from "./tipos";
@@ -139,6 +143,21 @@ async function processarCallback(cb: TgCallbackQuery, deps: DepsProcessar): Prom
   await api.responderCallback(cb.id);
   const chat = cb.message?.chat;
   if (!chat || chat.type !== "private") return;
+  const escolha = interpretarCallbackAcao(cb.data);
+  if (escolha?.etapa === "menu") {
+    const { texto, teclado } = formatarMenuAcao(escolha.menu, escolha.tipo);
+    await api.enviarMensagem(chat.id, texto, teclado);
+    return;
+  }
+  if (escolha?.etapa === "acao") {
+    await api.enviarMensagem(
+      chat.id,
+      formatarDepois(passosAposAcao(escolha.acao)),
+      escolha.acao === "so_cliquei" ? tecladoDepoisDeClicar(escolha.tipo) : undefined,
+    );
+    return;
+  }
+  // Mensagens antigas ainda podem ter o botão anterior após a atualização do bot.
   const tipo = tipoDoCallback(cb.data);
   if (!tipo) return;
   await api.enviarMensagem(chat.id, formatarDepois(passosDepois(tipo)));

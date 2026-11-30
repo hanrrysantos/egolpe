@@ -1,4 +1,5 @@
 import type { Nivel, TipoGolpe, Veredito } from "@/src/nucleo/tipos";
+import type { AcaoRealizada } from "@/src/nucleo/roteiros-acoes";
 import type { TecladoInline } from "./tipos";
 
 const TIPOS_GOLPE: readonly TipoGolpe[] = [
@@ -13,6 +14,10 @@ const TIPOS_GOLPE: readonly TipoGolpe[] = [
 
 const MAX_MENSAGEM = 3900; // limite do Telegram é 4096
 const PREFIXO_CALLBACK = "depois:";
+const MENUS = ["pagou", "clicou"] as const;
+const ACOES: readonly AcaoRealizada[] = ["pix", "boleto", "outro_pagamento", "so_cliquei", "informei_dados"];
+export type MenuAcao = (typeof MENUS)[number];
+export type CallbackAcao = { etapa: "menu"; menu: MenuAcao; tipo: TipoGolpe } | { etapa: "acao"; acao: AcaoRealizada; tipo: TipoGolpe };
 
 /** Escapa o texto para parse_mode HTML. Obrigatório para tudo que vem do veredito. */
 export function escaparHtml(t: string): string {
@@ -34,6 +39,54 @@ export function tipoDoCallback(data: string | undefined): TipoGolpe | null {
   if (!data || !data.startsWith(PREFIXO_CALLBACK)) return null;
   const tipo = data.slice(PREFIXO_CALLBACK.length);
   return (TIPOS_GOLPE as readonly string[]).includes(tipo) ? (tipo as TipoGolpe) : null;
+}
+
+export function dadosCallbackMenu(menu: MenuAcao, tipo: TipoGolpe): string {
+  return `menu:${menu}:${tipo}`;
+}
+
+export function dadosCallbackAcao(acao: AcaoRealizada, tipo: TipoGolpe): string {
+  return `acao:${acao}:${tipo}`;
+}
+
+/** Callback contém apenas opções conhecidas; nunca conteúdo, valor ou identificador do usuário. */
+export function interpretarCallbackAcao(data: string | undefined): CallbackAcao | null {
+  if (!data || data.length > 64) return null;
+  const [etapa, valor, tipo, extra] = data.split(":");
+  if (extra !== undefined || !(TIPOS_GOLPE as readonly string[]).includes(tipo ?? "")) return null;
+  if (etapa === "menu" && (MENUS as readonly string[]).includes(valor ?? "")) {
+    return { etapa, menu: valor as MenuAcao, tipo: tipo as TipoGolpe };
+  }
+  if (etapa === "acao" && (ACOES as readonly string[]).includes(valor ?? "")) {
+    return { etapa, acao: valor as AcaoRealizada, tipo: tipo as TipoGolpe };
+  }
+  return null;
+}
+
+export function formatarMenuAcao(menu: MenuAcao, tipo: TipoGolpe): MensagemFormatada {
+  if (menu === "pagou") {
+    return {
+      texto: "<b>Como você pagou?</b> Escolha uma opção para ver os próximos passos.",
+      teclado: { inline_keyboard: [
+        [{ text: "Paguei por Pix", callback_data: dadosCallbackAcao("pix", tipo) }],
+        [{ text: "Paguei boleto", callback_data: dadosCallbackAcao("boleto", tipo) }],
+        [{ text: "Outro jeito / não sei", callback_data: dadosCallbackAcao("outro_pagamento", tipo) }],
+      ] },
+    };
+  }
+  return {
+    texto: "<b>O que aconteceu depois do clique?</b> Escolha uma opção.",
+    teclado: { inline_keyboard: [
+      [{ text: "Só abri o link", callback_data: dadosCallbackAcao("so_cliquei", tipo) }],
+      [{ text: "Informei senha, código ou dados", callback_data: dadosCallbackAcao("informei_dados", tipo) }],
+    ] },
+  };
+}
+
+export function tecladoDepoisDeClicar(tipo: TipoGolpe): TecladoInline {
+  return { inline_keyboard: [[
+    { text: "Informei senha, código ou dados", callback_data: dadosCallbackAcao("informei_dados", tipo) },
+  ]] };
 }
 
 function numerar(passos: string[]): string {
@@ -81,12 +134,15 @@ export function formatarVeredito(v: Veredito): MensagemFormatada {
   const teclado: TecladoInline | undefined =
     v.nivel === "seguro"
       ? undefined
-      : { inline_keyboard: [[{ text: "Já paguei / já cliquei", callback_data: dadosCallbackDepois(v.tipo) }]] };
+      : { inline_keyboard: [
+          [{ text: "Já paguei", callback_data: dadosCallbackMenu("pagou", v.tipo) }],
+          [{ text: "Já cliquei", callback_data: dadosCallbackMenu("clicou", v.tipo) }],
+        ] };
 
   return { texto, teclado };
 }
 
-/** Mensagem do botão "Já paguei / já cliquei". */
+/** Mensagem após a pessoa informar o que fez. */
 export function formatarDepois(passos: string[]): string {
   return `<b>Calma, ainda dá para agir. Faça nesta ordem:</b>\n${numerar(passos)}`;
 }

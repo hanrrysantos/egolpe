@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Veredito } from "@/src/nucleo/tipos";
 import type { ApiTelegram } from "./api";
 import { classificarMensagem, LIMITE_IMAGEM_BYTES, montarEntrada } from "./converter";
-import { escaparHtml, formatarVeredito, tipoDoCallback } from "./formatar";
+import { escaparHtml, formatarVeredito, interpretarCallbackAcao, tipoDoCallback } from "./formatar";
 import { criarApiTelegram, lerCorpoLimitado, LIMITE_DOWNLOAD_BYTES } from "./api";
 import { calcularPrazoAnaliseMs, processarUpdate, type DepsProcessar } from "./processar";
 import { segredoValido } from "./segredo";
@@ -73,13 +73,17 @@ describe("formatarVeredito", () => {
     expect(texto).toContain("&lt;script&gt;alert(1)&lt;/script&gt; &amp; pague");
     expect(texto).toContain("Pede taxa &lt;b&gt;falsa&lt;/b&gt; &amp; urgente");
   });
-  it("mostra nível, passos numerados e botão", () => {
+  it("mostra nível, passos numerados e botões separados", () => {
     const { texto, teclado } = formatarVeredito(golpe);
     expect(texto).toContain("🔴");
     expect(texto).toContain("1. Não pague.\n2. Ligue para o banco.");
     expect(teclado?.inline_keyboard[0]?.[0]).toEqual({
-      text: "Já paguei / já cliquei",
-      callback_data: "depois:taxa_entrega",
+      text: "Já paguei",
+      callback_data: "menu:pagou:taxa_entrega",
+    });
+    expect(teclado?.inline_keyboard[1]?.[0]).toEqual({
+      text: "Já cliquei",
+      callback_data: "menu:clicou:taxa_entrega",
     });
   });
   it("seguro sem passos: frase de prudência e sem botão", () => {
@@ -106,6 +110,16 @@ describe("tipoDoCallback", () => {
     expect(tipoDoCallback("depois:")).toBeNull();
     expect(tipoDoCallback("outro:falso_parente")).toBeNull();
     expect(tipoDoCallback(undefined)).toBeNull();
+  });
+});
+
+describe("interpretarCallbackAcao", () => {
+  it("aceita somente etapas, ações e tipos conhecidos", () => {
+    expect(interpretarCallbackAcao("menu:pagou:taxa_entrega")).toEqual({ etapa: "menu", menu: "pagou", tipo: "taxa_entrega" });
+    expect(interpretarCallbackAcao("acao:boleto:boleto_adulterado")).toEqual({ etapa: "acao", acao: "boleto", tipo: "boleto_adulterado" });
+    for (const invalido of ["acao:pix:inventado", "acao:med:outro", "menu:pagou:outro:extra", "menu:pix:outro", "acao::outro", "acao:pix:outro:dado", "a".repeat(65)]) {
+      expect(interpretarCallbackAcao(invalido)).toBeNull();
+    }
   });
 });
 
@@ -192,6 +206,37 @@ describe("processarUpdate", () => {
     await processarUpdate(cb("depois:xx"), t.deps);
     expect(t.api.enviarMensagem).toHaveBeenCalledTimes(1);
     expect(t.api.responderCallback).toHaveBeenCalledTimes(2);
+  });
+  it("pagamento: pergunta o meio e separa Pix, boleto e outro pagamento", async () => {
+    const t = criarDeps();
+    const cb = (data: string): TgUpdate => ({ update_id: 1, callback_query: { id: "c", from: { id: 1 }, data, message: { ...base } } });
+    await processarUpdate(cb("menu:pagou:taxa_entrega"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("Como você pagou?");
+    const teclado = vi.mocked(t.api.enviarMensagem).mock.calls.at(-1)?.[2];
+    expect(teclado?.inline_keyboard.map((linha) => linha[0]?.callback_data)).toEqual([
+      "acao:pix:taxa_entrega", "acao:boleto:taxa_entrega", "acao:outro_pagamento:taxa_entrega",
+    ]);
+    await processarUpdate(cb("acao:pix:taxa_entrega"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("MED");
+    await processarUpdate(cb("acao:boleto:taxa_entrega"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("boleto falso");
+    expect(t.enviadas.at(-1)).not.toContain("MED");
+    await processarUpdate(cb("acao:outro_pagamento:taxa_entrega"), t.deps);
+    expect(t.enviadas.at(-1)).not.toContain("MED");
+    expect(t.limite).not.toHaveBeenCalled();
+    expect(t.analisar).not.toHaveBeenCalled();
+  });
+  it("clique: separa apenas abrir de informar dados e oferece correção", async () => {
+    const t = criarDeps();
+    const cb = (data: string): TgUpdate => ({ update_id: 1, callback_query: { id: "c", from: { id: 1 }, data, message: { ...base } } });
+    await processarUpdate(cb("menu:clicou:governo_falso"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("depois do clique");
+    await processarUpdate(cb("acao:so_cliquei:governo_falso"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("Feche a página");
+    expect(vi.mocked(t.api.enviarMensagem).mock.calls.at(-1)?.[2]?.inline_keyboard[0]?.[0]?.callback_data).toBe("acao:informei_dados:governo_falso");
+    await processarUpdate(cb("acao:informei_dados:governo_falso"), t.deps);
+    expect(t.enviadas.at(-1)).toContain("troque-a agora");
+    expect(t.enviadas.at(-1)).not.toContain("MED");
   });
   it("erro na análise: responde orientação básica e não lança", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
