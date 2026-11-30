@@ -169,12 +169,6 @@ O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspe
 
 O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensagens legítimas. Nos dois modelos, dois golpes foram classificados como 🟡, incluindo um SMS de falsa central. O conjunto sintético não mede o desempenho com prints ou mensagens reais. Não existe avaliação completa anterior comparável para atribuir as divergências a esta mudança de prompt. Consulte a [análise desta execução](docs/avaliacao-pr6.md).
 
-| Métrica | Resultado |
-|---|---|
-| Acerto geral | — |
-| Golpes identificados como golpe | — |
-| Mensagens legítimas identificadas como seguras | — |
-
 ## Como usar
 
 ### Usando o bot
@@ -182,7 +176,7 @@ O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensa
 1. Abra o bot no Telegram: [@EGolpeBot](https://t.me/EGolpeBot)
 2. Envie a mensagem suspeita: texto, print ou link.
 3. Leia o veredito e siga os passos mostrados.
-4. Se já pagou ou clicou, toque no botão correspondente e escolha o que aconteceu. A escolha não é inferida pelo bot.
+4. Se já pagou ou clicou, toque no botão de orientação. Os botões separados por ação só aparecerão em produção depois da revisão humana dos novos roteiros. A escolha não é inferida pelo bot.
 
 ### Rodando localmente
 

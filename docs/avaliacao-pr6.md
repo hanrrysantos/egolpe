@@ -15,3 +15,5 @@ Executada em 30/11/2026 com `npm run avaliar -- --modelo ambos --concorrencia 3`
 O Haiku, modelo padrão atual, marcou 32 das 35 mensagens legítimas como suspeitas. Os dois modelos marcaram dois golpes como suspeitos; `fc-01` (SMS de falsa central) aparece nos dois. O Sonnet também marcou `fp-05` (falso parente com pedido vago) como suspeito; o Haiku marcou `fc-04` (falsa central com Pix de alto valor) como suspeito. Os dois classificaram `su-07`, fora do escopo, como golpe em vez de suspeito.
 
 Essas divergências pedem ajuste e nova medição antes de afirmar que o produto está calibrado para uso amplo. Não há execução anterior dos 105 casos com a API real para medir a diferença causada pelo prompt desta PR. A medição de 3 casos anterior não serve como comparação estatística.
+
+A segunda revisão corrigiu apenas a frase fixa exibida quando um trecho menciona Pix com negação. Essa alteração não muda o prompt, a classificação, as evidências aceitas nem o nível do veredito; por isso, os números acima continuam representando a avaliação de classificação desta PR. Os dois exemplos de regressão foram incluídos nos testes automatizados.
