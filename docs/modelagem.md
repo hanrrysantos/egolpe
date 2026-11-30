@@ -75,7 +75,8 @@ sequenceDiagram
 - **A síntese não escreve `o_que_fazer`.** Ela devolve `ResultadoSintese`; o núcleo copia `Roteiro.antes` do tipo escolhido (`src/nucleo/guardas.ts`).
 - **Guardas em código, depois do modelo** (`aplicarGuardas`): motivo sem evidência é descartado; 🟢 com qualquer `alerta` vira 🟡; 🔴/🟡 sem motivo vira 🟡 com motivo genérico; 🟢 sempre tem tipo `nenhum`.
 - **Falha nunca vira 🟢.** Erro, timeout ou recusa em qualquer etapa → `vereditoDeFalha()` (🟡 + orientação básica). `analisar()` nunca lança.
-- **Botões por ação:** `menu:pagou:<tipo>` e `menu:clicou:<tipo>` abrem escolhas; `acao:<ação>:<tipo>` mostra os passos de `dados/roteiros-acoes.json`. Os callbacks contêm somente enums, sem conteúdo do usuário. `depois:<tipo>` continua aceito para mensagens antigas. O contrato `Veredito` mantém as 4 chaves e nenhum estado de conversa é gravado entre mensagens.
+- **Botões por ação:** `menu:pagou:<tipo>` e `menu:clicou:<tipo>` abrem escolhas; `acao:<ação>:<tipo>` mostra os passos de `dados/roteiros-acoes.json` mais os complementos por tipo de `dados/roteiros-complementos.json`. Os callbacks contêm somente enums, sem conteúdo do usuário. Em `VERCEL_ENV=production`, qualquer roteiro novo com `revisado: false` mantém o botão antigo `depois:<tipo>`; callbacks novos já enviados também recebem o roteiro anterior. O contrato `Veredito` mantém as 4 chaves e nenhum estado de conversa é gravado entre mensagens.
+- **Citações da síntese:** em texto, trechos extraídos são ampliados para a frase original; a síntese só aceita evidência presente na extração ou em um sinal e recupera a fonte completa antes de exibir. As explicações são frases fixas por categoria, sem texto livre do modelo.
 - **Motivos:** a síntese seleciona citações sustentadas pela extração ou pelos sinais; o texto mostrado é montado em código a partir dessas fontes. A frase livre do modelo não pode acrescentar um fato ao motivo exibido.
 - **Tempo:** o webhook responde 200 na hora e analisa dentro de `after()` (Next.js), para o Telegram não reenviar a atualização. `maxDuration` da rota: 60 s. Prazo do núcleo: 50 s; dos sinais: 8 s no total, cada chamada externa com 3–4 s.
 - **Modelo** vem de `MODELO_CLAUDE` (padrão `claude-haiku-5-5`) ou de `OpcoesAnalise.modelo` (avaliação).
@@ -104,6 +105,7 @@ Nada do conteúdo do usuário é persistido. O que existe:
 | `dados/marcas.json` | base de referência de marcas | mantido à mão |
 | `dados/roteiros.json` | roteiros por tipo | revisão da equipe pendente (`revisado: false`) |
 | `dados/roteiros-acoes.json` | passos por ação informada pela pessoa | revisão da equipe pendente (`revisado: false`) |
+| `dados/roteiros-complementos.json` | passos adicionais por tipo de golpe | revisão da equipe pendente (`revisado: false`) |
 | `dados/openphish.json` | feed comunitário do OpenPhish (importado no bundle) | `npx tsx scripts/atualizar-openphish.ts` |
 | `avaliacao/casos.json` | casos sintéticos | mantido pela avaliação |
 
@@ -116,4 +118,4 @@ Nada do conteúdo do usuário é persistido. O que existe:
 | `extracao-sintese` | `src/extracao/**`, `src/sintese/**`, `scripts/analisar-exemplo.ts` |
 | `sinais` | `src/sinais/**`, `dados/marcas.json`, `dados/openphish.json`, `scripts/atualizar-openphish.ts` |
 | `avaliacao` | `avaliacao/**` |
-| interface e experiência (equipe) | `dados/roteiros.json`, `dados/roteiros-acoes.json`, `app/page.tsx` e estilos da landing |
+| interface e experiência (equipe) | `dados/roteiros.json`, `dados/roteiros-acoes.json`, `dados/roteiros-complementos.json`, `app/page.tsx` e estilos da landing |

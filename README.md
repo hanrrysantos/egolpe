@@ -74,7 +74,7 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
    - destino real de links encurtados;
    - presença em listas públicas de phishing;
    - no boleto, se o banco codificado na linha digitável bate com o emissor alegado.
-4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. Os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. O bot mostra passos fixos para a opção escolhida; MED aparece apenas no caminho de Pix. Os novos roteiros ainda aguardam revisão da equipe.
+4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. A síntese recupera o trecho completo da mensagem antes de citá-lo, para preservar negações. Em desenvolvimento, os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. Em produção, o botão anterior continua ativo até a equipe revisar todos os novos roteiros. Depois da revisão, MED aparecerá apenas no caminho de Pix.
 
 ### Por que não simplesmente perguntar a um chatbot de IA?
 
@@ -82,8 +82,8 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 |---|---|---|
 | Verifica domínio, links e boleto | ❌ Opina com base no texto | ✅ Consulta fontes e regras verificáveis |
 | Veredito | Pode inventar justificativas | Só afirma o que as verificações sustentam |
-| O que fazer depois | Varia a cada resposta | Passos fixos por ação informada pela pessoa; revisão da equipe pendente |
-| Precisão | Desconhecida | Conjunto de avaliação preparado; medição real ainda pendente |
+| O que fazer depois | Varia a cada resposta | Passos fixos; novos caminhos por ação aguardam revisão da equipe para entrar em produção |
+| Precisão | Desconhecida | Medição real com 105 casos sintéticos, detalhada abaixo |
 | Para quem não sabe formular a pergunta | Exige saber o que perguntar | Basta encaminhar ou mandar um print |
 
 ### Golpes cobertos
@@ -157,9 +157,17 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 
 ## Avaliação
 
-Ainda não há resultado publicado de avaliação com os modelos reais. Os testes unitários e a execução `--simulado` não medem a precisão do Claude.
+O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints. Em 30/11/2026, após as mudanças na síntese e no prompt desta PR, o núcleo foi avaliado diretamente com os dois modelos reais, sem passar pelo Telegram:
 
-O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints nesse conjunto. A avaliação real deve medir a taxa de acerto por nível de veredito.
+| Métrica | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---:|---:|
+| Acerto geral (nível exato) | 66,7% (70/105) | 84,8% (89/105) |
+| Golpes identificados como golpe | 96,7% (58/60) | 96,7% (58/60) |
+| Mensagens legítimas identificadas como seguras | 8,6% (3/35) | 62,9% (22/35) |
+| Golpes marcados como seguros | 0 | 0 |
+| Falhas técnicas | 0 | 0 |
+
+O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensagens legítimas. Nos dois modelos, dois golpes foram classificados como 🟡, incluindo um SMS de falsa central. O conjunto sintético não mede o desempenho com prints ou mensagens reais. Não existe avaliação completa anterior comparável para atribuir as divergências a esta mudança de prompt. Consulte a [análise desta execução](docs/avaliacao-pr6.md).
 
 | Métrica | Resultado |
 |---|---|
