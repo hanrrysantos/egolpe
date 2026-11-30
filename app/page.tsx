@@ -78,7 +78,7 @@ export default function Home() {
         <ul className="lista">
           <li>O bot <strong>confere fatos</strong>: há quanto tempo o site existe, se ele imita o site de um banco ou do governo, para onde um link curto leva de verdade e se os números do boleto batem. A base de sites e telefones oficiais ainda está sendo conferida.</li>
           <li>Ele <strong>só afirma o que consegue mostrar</strong>. Quando não dá para ter certeza, ele diz que é suspeito, nunca que é seguro.</li>
-          <li>Se você já pagou ou clicou, o bot pergunta o que aconteceu e mostra <strong>passos para essa situação</strong>.</li>
+          <li>Se você já pagou ou clicou, o bot mostra <strong>passos para agir agora</strong>.</li>
         </ul>
       </section>
 

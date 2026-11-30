@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Veredito } from "@/src/nucleo/tipos";
 import type { ApiTelegram } from "./api";
 import { classificarMensagem, LIMITE_IMAGEM_BYTES, montarEntrada } from "./converter";
-import { escaparHtml, formatarVeredito, interpretarCallbackAcao, tipoDoCallback } from "./formatar";
+import { dadosCallbackAcao, dadosCallbackDepois, dadosCallbackMenu, escaparHtml, formatarMenuAcao, formatarVeredito, interpretarCallbackAcao, tipoDoCallback } from "./formatar";
 import { criarApiTelegram, lerCorpoLimitado, LIMITE_DOWNLOAD_BYTES } from "./api";
 import { calcularPrazoAnaliseMs, processarUpdate, type DepsProcessar } from "./processar";
 import { segredoValido } from "./segredo";
@@ -73,6 +73,11 @@ describe("formatarVeredito", () => {
     expect(texto).toContain("&lt;script&gt;alert(1)&lt;/script&gt; &amp; pague");
     expect(texto).toContain("Pede taxa &lt;b&gt;falsa&lt;/b&gt; &amp; urgente");
   });
+  it("não repete a evidência quando o motivo já cita toda a fala", () => {
+    const { texto } = formatarVeredito({ ...golpe, motivos: [{ texto: "A mensagem diz: “Pague o boleto; não faça Pix”.", evidencia: "Pague o boleto; não faça Pix" }] });
+    expect(texto).toContain("A mensagem diz: “Pague o boleto; não faça Pix”.");
+    expect(texto).not.toContain("<i>Pague o boleto; não faça Pix</i>");
+  });
   it("mostra nível, passos numerados e botões separados", () => {
     const { texto, teclado } = formatarVeredito(golpe);
     expect(texto).toContain("🔴");
@@ -91,6 +96,16 @@ describe("formatarVeredito", () => {
     expect(texto).toContain("🟢");
     expect(texto).toContain("na dúvida");
     expect(teclado).toBeUndefined();
+  });
+  it("em produção mantém o botão antigo enquanto os roteiros novos não forem revisados", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      const { teclado } = formatarVeredito(golpe);
+      expect(teclado?.inline_keyboard[0]?.[0]?.callback_data).toBe("depois:taxa_entrega");
+      expect(teclado?.inline_keyboard).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
   it("respeita o limite de tamanho do Telegram", () => {
     const motivos = Array.from({ length: 40 }, (_, i) => ({ texto: "x".repeat(200), evidencia: `e${i}`.repeat(50) }));
@@ -114,6 +129,20 @@ describe("tipoDoCallback", () => {
 });
 
 describe("interpretarCallbackAcao", () => {
+  it("todos os callbacks emitidos cabem em 64 bytes", () => {
+    const tipos = ["falso_parente", "falsa_central", "taxa_entrega", "boleto_adulterado", "governo_falso", "outro", "nenhum"] as const;
+    const acoes = ["pix", "boleto", "outro_pagamento", "so_cliquei", "informei_dados"] as const;
+    for (const tipo of tipos) {
+      const dados = [dadosCallbackDepois(tipo), dadosCallbackMenu("pagou", tipo), dadosCallbackMenu("clicou", tipo), ...acoes.map((acao) => dadosCallbackAcao(acao, tipo))];
+      for (const data of dados) expect(Buffer.byteLength(data, "utf8")).toBeLessThanOrEqual(64);
+      for (const menu of ["pagou", "clicou"] as const) {
+        const teclado = formatarMenuAcao(menu, tipo).teclado;
+        for (const linha of teclado?.inline_keyboard ?? []) {
+          for (const botao of linha) expect(Buffer.byteLength(botao.callback_data, "utf8")).toBeLessThanOrEqual(64);
+        }
+      }
+    }
+  });
   it("aceita somente etapas, ações e tipos conhecidos", () => {
     expect(interpretarCallbackAcao("menu:pagou:taxa_entrega")).toEqual({ etapa: "menu", menu: "pagou", tipo: "taxa_entrega" });
     expect(interpretarCallbackAcao("acao:boleto:boleto_adulterado")).toEqual({ etapa: "acao", acao: "boleto", tipo: "boleto_adulterado" });
@@ -237,6 +266,18 @@ describe("processarUpdate", () => {
     await processarUpdate(cb("acao:informei_dados:governo_falso"), t.deps);
     expect(t.enviadas.at(-1)).toContain("troque-a agora");
     expect(t.enviadas.at(-1)).not.toContain("MED");
+  });
+  it("callback novo em produção usa o roteiro anterior até a revisão humana", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      const t = criarDeps();
+      await processarUpdate({ update_id: 1, callback_query: { id: "c", from: { id: 1 }, data: "acao:pix:falso_parente", message: { ...base } } }, t.deps);
+      expect(t.enviadas.at(-1)).toContain("Faça nesta ordem");
+      expect(t.enviadas.at(-1)).toContain("Avise o seu parente e a família");
+      expect(t.enviadas.at(-1)).not.toContain("Guarde o comprovante do Pix");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
   it("erro na análise: responde orientação básica e não lança", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);

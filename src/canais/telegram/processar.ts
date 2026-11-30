@@ -1,7 +1,7 @@
 import { analisar as analisarNucleo } from "@/src/nucleo/analisar";
 import { descreverErro } from "@/src/nucleo/log";
 import { ORIENTACAO_BASICA, passosDepois } from "@/src/nucleo/roteiros";
-import { passosAposAcao } from "@/src/nucleo/roteiros-acoes";
+import { fluxoAcoesDisponivel, passosAposAcao } from "@/src/nucleo/roteiros-acoes";
 import type { Entrada, Imagem, Veredito } from "@/src/nucleo/tipos";
 import { mensagemLimite, verificarLimite, type DepsLimite, type ResultadoLimite } from "@/src/limite/limite";
 import type { ApiTelegram } from "./api";
@@ -144,6 +144,10 @@ async function processarCallback(cb: TgCallbackQuery, deps: DepsProcessar): Prom
   const chat = cb.message?.chat;
   if (!chat || chat.type !== "private") return;
   const escolha = interpretarCallbackAcao(cb.data);
+  if (escolha && !fluxoAcoesDisponivel()) {
+    await api.enviarMensagem(chat.id, formatarDepois(passosDepois(escolha.tipo)));
+    return;
+  }
   if (escolha?.etapa === "menu") {
     const { texto, teclado } = formatarMenuAcao(escolha.menu, escolha.tipo);
     await api.enviarMensagem(chat.id, texto, teclado);
@@ -152,7 +156,7 @@ async function processarCallback(cb: TgCallbackQuery, deps: DepsProcessar): Prom
   if (escolha?.etapa === "acao") {
     await api.enviarMensagem(
       chat.id,
-      formatarDepois(passosAposAcao(escolha.acao)),
+      formatarDepois(passosAposAcao(escolha.acao, escolha.tipo)),
       escolha.acao === "so_cliquei" ? tecladoDepoisDeClicar(escolha.tipo) : undefined,
     );
     return;

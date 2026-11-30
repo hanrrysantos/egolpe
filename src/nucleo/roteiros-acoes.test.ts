@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { passosAposAcao, ROTEIROS_ACOES, type AcaoRealizada } from "./roteiros-acoes";
+import { describe, expect, it, vi } from "vitest";
+import { fluxoAcoesDisponivel, passosAposAcao, ROTEIROS_ACOES, type AcaoRealizada } from "./roteiros-acoes";
 
 describe("roteiros por ação realizada", () => {
   const acoes: AcaoRealizada[] = ["pix", "boleto", "outro_pagamento", "so_cliquei", "informei_dados"];
@@ -29,5 +29,20 @@ describe("roteiros por ação realizada", () => {
   it("dados informados cobre senha, cartão, código e documento", () => {
     const passos = passosAposAcao("informei_dados").join(" ");
     for (const dado of ["senha", "cartão", "código", "CPF", "documento"]) expect(passos).toContain(dado);
+  });
+
+  it("mantém os passos específicos de falso parente e falsa central", () => {
+    expect(passosAposAcao("pix", "falso_parente").join(" ")).toContain("Avise seu parente");
+    expect(passosAposAcao("so_cliquei", "falso_parente").join(" ")).not.toContain("Avise seu parente");
+    expect(passosAposAcao("boleto", "falsa_central").join(" ")).toContain("desligue");
+  });
+
+  it("bloqueia os roteiros novos em produção enquanto a equipe não os revisar", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      expect(fluxoAcoesDisponivel()).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

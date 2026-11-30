@@ -1,5 +1,6 @@
 import type { Nivel, TipoGolpe, Veredito } from "@/src/nucleo/tipos";
-import type { AcaoRealizada } from "@/src/nucleo/roteiros-acoes";
+import { fluxoAcoesDisponivel, type AcaoRealizada } from "@/src/nucleo/roteiros-acoes";
+import { normalizar } from "@/src/extracao/texto";
 import type { TecladoInline } from "./tipos";
 
 const TIPOS_GOLPE: readonly TipoGolpe[] = [
@@ -51,7 +52,7 @@ export function dadosCallbackAcao(acao: AcaoRealizada, tipo: TipoGolpe): string 
 
 /** Callback contém apenas opções conhecidas; nunca conteúdo, valor ou identificador do usuário. */
 export function interpretarCallbackAcao(data: string | undefined): CallbackAcao | null {
-  if (!data || data.length > 64) return null;
+  if (!data || Buffer.byteLength(data, "utf8") > 64) return null;
   const [etapa, valor, tipo, extra] = data.split(":");
   if (extra !== undefined || !(TIPOS_GOLPE as readonly string[]).includes(tipo ?? "")) return null;
   if (etapa === "menu" && (MENUS as readonly string[]).includes(valor ?? "")) {
@@ -93,6 +94,13 @@ function numerar(passos: string[]): string {
   return passos.map((p, i) => `${i + 1}. ${escaparHtml(p)}`).join("\n");
 }
 
+function motivoFormatado(texto: string, evidencia: string): string {
+  const t = texto.trim();
+  const e = evidencia.trim().replace(/^[“”«»"']+|[“”«»"']+$/g, "");
+  const repetida = normalizar(t) === normalizar(e) || normalizar(t) === normalizar(`A mensagem diz: “${e}”.`);
+  return repetida ? `• ${escaparHtml(t)}` : `• ${escaparHtml(t)}\n   <i>${escaparHtml(evidencia)}</i>`;
+}
+
 export interface MensagemFormatada {
   texto: string;
   teclado?: TecladoInline;
@@ -105,9 +113,7 @@ export function formatarVeredito(v: Veredito): MensagemFormatada {
   if (v.motivos.length > 0) {
     partes.push("Por quê:");
   }
-  const blocosMotivos = v.motivos.map(
-    (m) => `• ${escaparHtml(m.texto)}\n   <i>${escaparHtml(m.evidencia)}</i>`,
-  );
+  const blocosMotivos = v.motivos.map((m) => motivoFormatado(m.texto, m.evidencia));
 
   let rodape: string;
   if (v.o_que_fazer.length > 0) {
@@ -134,7 +140,9 @@ export function formatarVeredito(v: Veredito): MensagemFormatada {
   const teclado: TecladoInline | undefined =
     v.nivel === "seguro"
       ? undefined
-      : { inline_keyboard: [
+      : !fluxoAcoesDisponivel()
+        ? { inline_keyboard: [[{ text: "Já paguei / já cliquei", callback_data: dadosCallbackDepois(v.tipo) }]] }
+        : { inline_keyboard: [
           [{ text: "Já paguei", callback_data: dadosCallbackMenu("pagou", v.tipo) }],
           [{ text: "Já cliquei", callback_data: dadosCallbackMenu("clicou", v.tipo) }],
         ] };

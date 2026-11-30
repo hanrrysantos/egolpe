@@ -1,0 +1,11 @@
+{
+  "revisado": false,
+  "porTipo": {
+    "falso_parente": {
+      "aposPagamento": ["Avise seu parente pelo número que você já conhecia e conte à família que alguém pode estar usando o nome dele."]
+    },
+    "falsa_central": {
+      "qualquerAcao": ["Se ainda estiver falando com a suposta central, desligue. Ligue você mesmo para o banco pelo número do verso do cartão."]
+    }
+  }
+}
