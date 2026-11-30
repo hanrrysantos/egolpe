@@ -7,7 +7,7 @@ Bot no Telegram que analisa mensagens, prints e links suspeitos e diz, em lingua
 > Projeto desenvolvido para o **Hack Brasil 2026**, trilha **Cibersegurança**.
 
 - **Bot:** [@EGolpeBot](https://t.me/EGolpeBot)
-- **Site:** _(a definir)_
+- **Site:** [egolpe.vercel.app](https://egolpe.vercel.app)
 - **Vídeo de demonstração:** _(a definir)_
 
 ## O problema
@@ -69,12 +69,12 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 1. **A pessoa envia** o que recebeu: texto colado, print da conversa ou link. Se a pessoa mandar um áudio, o bot explica que, por enquanto, só entende texto e print.
 2. **O bot extrai** do conteúdo o que importa: links, chaves Pix, linha digitável de boleto, telefones e quem a mensagem diz ser.
 3. **O bot verifica fatos** que um chatbot comum não verifica:
-   - idade do domínio e semelhança com sites de bancos, governo e lojas conhecidas (lista de referência com cerca de 40 domínios oficiais, conferidos à mão);
-   - se o telefone para "ligar para a central" é o número oficial do banco;
+   - idade do domínio e semelhança com sites de bancos, governo e lojas conhecidas (base de referência ainda em conferência);
+   - se o telefone para "ligar para a central" consta na base oficial conferida; a base atual ainda não contém telefones cadastrados;
    - destino real de links encurtados;
    - presença em listas públicas de phishing;
    - no boleto, se o banco codificado na linha digitável bate com o emissor alegado.
-4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), os motivos com as evidências encontradas e um roteiro do que fazer agora. Um botão **"Já paguei / já cliquei"** mostra o roteiro para quem já caiu no golpe: falar com o banco, pedir a devolução pelo Pix (MED), registrar boletim de ocorrência e trocar senhas.
+4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. Os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. O bot mostra passos fixos para a opção escolhida; MED aparece apenas no caminho de Pix. Os novos roteiros ainda aguardam revisão da equipe.
 
 ### Por que não simplesmente perguntar a um chatbot de IA?
 
@@ -82,8 +82,8 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 |---|---|---|
 | Verifica domínio, links e boleto | ❌ Opina com base no texto | ✅ Consulta fontes e regras verificáveis |
 | Veredito | Pode inventar justificativas | Só afirma o que as verificações sustentam |
-| O que fazer depois | Varia a cada resposta | Roteiro revisado para cada tipo de golpe |
-| Precisão | Desconhecida | Medida e publicada (ver [Avaliação](#avaliação)) |
+| O que fazer depois | Varia a cada resposta | Passos fixos por ação informada pela pessoa; revisão da equipe pendente |
+| Precisão | Desconhecida | Conjunto de avaliação preparado; medição real ainda pendente |
 | Para quem não sabe formular a pergunta | Exige saber o que perguntar | Basta encaminhar ou mandar um print |
 
 ### Golpes cobertos
@@ -151,15 +151,15 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 | Modelo multimodal | Claude Haiku 5.5 vs. Claude Sonnet 5.5, comparados no conjunto de avaliação | ✅ Candidatos definidos |
 | Transcrição de áudio | Fora do MVP | ➡️ Próximo passo |
 | Consulta de domínios | RDAP (Registro.br para `.br`; bootstrap da IANA para as demais terminações) | ✅ Decidido |
-| Listas de phishing | Google Safe Browsing (principal) + feed comunitário do OpenPhish (consulta local) | ✅ Decidido _(conferir termos de uso)_ |
+| Listas de phishing | Google Safe Browsing (principal) + feed comunitário do OpenPhish (consulta local) | ✅ Decidido; feed local ainda vazio _(conferir termos de uso)_ |
 | Hospedagem | Vercel, plano gratuito (conferir limite de tempo por requisição) | ✅ Decidido |
 | Limite de análises por usuário | Upstash Redis, plano gratuito (só ID do usuário e contador) | ✅ Decidido |
 
 ## Avaliação
 
-_(a preencher)_
+Ainda não há resultado publicado de avaliação com os modelos reais. Os testes unitários e a execução `--simulado` não medem a precisão do Claude.
 
-Conjunto de cerca de 100 mensagens sintéticas, entre golpes e mensagens legítimas parecidas (avisos reais de banco, rastreios reais), com a taxa de acerto do bot por nível de veredito.
+O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints nesse conjunto. A avaliação real deve medir a taxa de acerto por nível de veredito.
 
 | Métrica | Resultado |
 |---|---|
@@ -169,13 +169,12 @@ Conjunto de cerca de 100 mensagens sintéticas, entre golpes e mensagens legíti
 
 ## Como usar
 
-_(em breve: preenchido quando houver código)_
-
 ### Usando o bot
 
 1. Abra o bot no Telegram: [@EGolpeBot](https://t.me/EGolpeBot)
 2. Envie a mensagem suspeita: texto, print ou link.
-3. Leia o veredito e siga o roteiro do que fazer.
+3. Leia o veredito e siga os passos mostrados.
+4. Se já pagou ou clicou, toque no botão correspondente e escolha o que aconteceu. A escolha não é inferida pelo bot.
 
 ### Rodando localmente
 
@@ -186,6 +185,7 @@ cp .env.example .env   # preencha as chaves
 npm run dev            # landing e webhook em http://localhost:3000
 npm test               # testes, sem rede
 npm run typecheck      # checagem de tipos
+npm run build          # build de produção
 npm run avaliar        # avaliação (chama a API do Claude; gasta cota)
 ```
 
