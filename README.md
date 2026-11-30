@@ -74,7 +74,7 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
    - destino real de links encurtados;
    - presença em listas públicas de phishing;
    - no boleto, se o banco codificado na linha digitável bate com o emissor alegado.
-4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. A síntese recupera o trecho completo da mensagem antes de citá-lo, para preservar negações. Em desenvolvimento, os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. Em produção, o botão anterior continua ativo até a equipe revisar todos os novos roteiros. Depois da revisão, MED aparecerá apenas no caminho de Pix.
+4. **O bot responde** com um veredito em três níveis (🟢 seguro, 🟡 suspeito, 🔴 golpe), motivos ligados às evidências encontradas e um roteiro do que fazer agora. A síntese recupera o trecho completo da mensagem antes de citá-lo, para preservar negações. Os botões **"Já paguei"** e **"Já cliquei"** perguntam o que aconteceu: Pix, boleto, outro pagamento, apenas abertura do link ou informação de dados. A orientação sobre MED aparece apenas no caminho de Pix.
 
 ### Por que não simplesmente perguntar a um chatbot de IA?
 
@@ -82,7 +82,7 @@ O **É golpe?** funciona onde a pessoa já está: numa conversa de mensagens. N�
 |---|---|---|
 | Verifica domínio, links e boleto | ❌ Opina com base no texto | ✅ Consulta fontes e regras verificáveis |
 | Veredito | Pode inventar justificativas | Só afirma o que as verificações sustentam |
-| O que fazer depois | Varia a cada resposta | Passos fixos; novos caminhos por ação aguardam revisão da equipe para entrar em produção |
+| O que fazer depois | Varia a cada resposta | Passos fixos e revisados, conforme o que a pessoa já fez |
 | Precisão | Desconhecida | Medição real com 105 casos sintéticos, detalhada abaixo |
 | Para quem não sabe formular a pergunta | Exige saber o que perguntar | Basta encaminhar ou mandar um print |
 
@@ -177,7 +177,7 @@ O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensa
 1. Abra o bot no Telegram: [@EGolpeBot](https://t.me/EGolpeBot)
 2. Envie a mensagem suspeita: texto, print ou link.
 3. Leia o veredito e siga os passos mostrados.
-4. Se já pagou ou clicou, toque no botão de orientação. Os botões separados por ação só aparecerão em produção depois da revisão humana dos novos roteiros. A escolha não é inferida pelo bot.
+4. Se já pagou ou clicou, toque em **"Já paguei"** ou **"Já cliquei"** e escolha o que aconteceu. A escolha é sempre da pessoa; o bot não tenta adivinhar.
 
 ### Rodando localmente
 

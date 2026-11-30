@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ROTEIROS_ACOES } from "@/src/nucleo/roteiros-acoes";
 import type { Veredito } from "@/src/nucleo/tipos";
 import type { ApiTelegram } from "./api";
 import { classificarMensagem, LIMITE_IMAGEM_BYTES, montarEntrada } from "./converter";
@@ -97,13 +98,25 @@ describe("formatarVeredito", () => {
     expect(texto).toContain("na dúvida");
     expect(teclado).toBeUndefined();
   });
-  it("em produção mantém o botão antigo enquanto os roteiros novos não forem revisados", () => {
+  it("em produção mostra os botões novos quando os roteiros estão revisados", () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      const { teclado } = formatarVeredito(golpe);
+      expect(teclado?.inline_keyboard[0]?.[0]?.callback_data).toBe("menu:pagou:taxa_entrega");
+      expect(teclado?.inline_keyboard[1]?.[0]?.callback_data).toBe("menu:clicou:taxa_entrega");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+  it("em produção volta ao botão antigo se algum roteiro novo ficar sem revisão", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    ROTEIROS_ACOES.pix.revisado = false;
     try {
       const { teclado } = formatarVeredito(golpe);
       expect(teclado?.inline_keyboard[0]?.[0]?.callback_data).toBe("depois:taxa_entrega");
       expect(teclado?.inline_keyboard).toHaveLength(1);
     } finally {
+      ROTEIROS_ACOES.pix.revisado = true;
       vi.unstubAllEnvs();
     }
   });
@@ -267,8 +280,20 @@ describe("processarUpdate", () => {
     expect(t.enviadas.at(-1)).toContain("troque-a agora");
     expect(t.enviadas.at(-1)).not.toContain("MED");
   });
-  it("callback novo em produção usa o roteiro anterior até a revisão humana", async () => {
+  it("callback novo em produção usa o roteiro por ação quando revisado", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      const t = criarDeps();
+      await processarUpdate({ update_id: 1, callback_query: { id: "c", from: { id: 1 }, data: "acao:pix:falso_parente", message: { ...base } } }, t.deps);
+      expect(t.enviadas.at(-1)).toContain("Guarde o comprovante do Pix");
+      expect(t.enviadas.at(-1)).toContain("Avise seu parente");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+  it("callback novo em produção volta ao roteiro anterior se algum roteiro ficar sem revisão", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    ROTEIROS_ACOES.pix.revisado = false;
     try {
       const t = criarDeps();
       await processarUpdate({ update_id: 1, callback_query: { id: "c", from: { id: 1 }, data: "acao:pix:falso_parente", message: { ...base } } }, t.deps);
@@ -276,6 +301,7 @@ describe("processarUpdate", () => {
       expect(t.enviadas.at(-1)).toContain("Avise o seu parente e a família");
       expect(t.enviadas.at(-1)).not.toContain("Guarde o comprovante do Pix");
     } finally {
+      ROTEIROS_ACOES.pix.revisado = true;
       vi.unstubAllEnvs();
     }
   });
