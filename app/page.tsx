@@ -55,6 +55,16 @@ const equipe = ["Luiz Felipe Meneses Ferreira", "Hanrry Julio Araujo Santos", "S
 export default function Home() {
   return (
     <>
+      {/* Abertura: uma mensagem de golpe, a resposta "É golpe!" e a cortina sobe. Só aparece com animação ligada. */}
+      <div className="intro" aria-hidden="true" data-intro>
+        <div className="intro-conversa">
+          <p className="intro-balao intro-recebida">Oi mãe, troquei de número. Faz um Pix pra mim hoje?</p>
+          <p className="intro-balao intro-resposta">
+            <span className="ponto" /> É golpe!
+          </p>
+        </div>
+      </div>
+
       <a className="pular" href="#conteudo">
         Pular para o conteúdo
       </a>
@@ -65,10 +75,18 @@ export default function Home() {
             É golpe<span>?</span>
           </a>
           <nav aria-label="Seções">
-            <a href="#como">Como funciona</a>
-            <a href="#golpes">Golpes</a>
-            <a href="#confianca">Segurança</a>
-            <a href="#familias">Famílias</a>
+            <a href="#como">
+              <small>01</small>Como funciona
+            </a>
+            <a href="#golpes">
+              <small>02</small>Golpes
+            </a>
+            <a href="#confianca">
+              <small>03</small>Segurança
+            </a>
+            <a href="#familias">
+              <small>04</small>Famílias
+            </a>
           </nav>
           <a className="botao botao-pequeno" href={BOT}>
             <IconeTelegram />
@@ -82,9 +100,6 @@ export default function Home() {
         <section className="hero" id="topo" data-mouse>
           <div className="largura hero-grade">
             <div className="hero-texto">
-              <p className="selo" data-hero-item>
-                Hack Brasil 2026 · Cibersegurança
-              </p>
               <h1 data-linhas>
                 <span className="mascara">
                   <span className="linha">Antes do Pix,</span>

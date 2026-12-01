@@ -38,34 +38,68 @@ export function Movimento() {
       onUpdate: (st) => menuY(st.direction === 1 && st.scroll() > 500 ? -100 : 0),
     });
 
-    // Hero: entra tudo em cascata curta e para. Nada fica em loop.
-    gsap
-      .timeline({ defaults: ENTRADA, delay: 0.1 })
-      .fromTo("[data-linhas] .linha", { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 })
-      .fromTo("[data-hero-item]", { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06 }, 0.2)
-      .fromTo(".hero-celular .celular", { y: 60, autoAlpha: 0, rotate: 4 }, { y: 0, autoAlpha: 1, rotate: 0, duration: 1.2 }, 0.3)
-      .fromTo(".hero-foto", { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 }, 0.5)
-      .fromTo(".hero-celular [data-bolha]", { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.15 }, 0.7);
+    // Nada aparece por transparência: tudo entra por cortina (clip-path) ou movimento.
+    const ABERTA = "inset(0% 0% 0% 0%)";
+    const FECHADA = "inset(100% 0% 0% 0%)";
+
+    // Abertura: a mensagem de golpe surge, a resposta "É golpe!" responde e a cortina sobe.
+    // A página fica travada até a cortina subir; um clique acelera.
+    const intro = document.querySelector<HTMLElement>("[data-intro]");
+    lenis.stop();
+    window.scrollTo(0, 0);
+    const abertura = gsap.timeline({ defaults: ENTRADA });
+    abertura
+      .to(".intro-recebida", { scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 0.35)
+      .to(".intro-resposta", { scale: 1, duration: 0.55, ease: "back.out(1.6)" }, "+=0.55")
+      .fromTo(
+        intro,
+        { clipPath: ABERTA },
+        {
+          clipPath: "inset(0% 0% 100% 0%)",
+          duration: 0.9,
+          ease: "power4.inOut",
+          onComplete: () => {
+            if (intro) intro.style.display = "none";
+            lenis.start();
+          },
+        },
+        "+=0.7",
+      )
+      // Hero entra enquanto a cortina termina de subir.
+      .fromTo("[data-linhas] .linha", { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 }, "-=0.45")
+      .fromTo("[data-hero-item]", { visibility: "visible", y: 24, clipPath: FECHADA }, { y: 0, clipPath: ABERTA, stagger: 0.06, clearProps: "clipPath" }, "<0.1")
+      .fromTo(".hero-celular .celular", { visibility: "visible", y: 140, rotate: 4 }, { y: 0, rotate: 0, duration: 1.2 }, "<0.05")
+      .fromTo(".hero-foto", { visibility: "visible", y: 160 }, { y: 0, duration: 1.2, stagger: 0.12 }, "<0.15")
+      .fromTo(
+        ".hero-celular [data-bolha]",
+        { visibility: "visible", scale: 0.6, y: 14, transformOrigin: "50% 100%" },
+        { scale: 1, y: 0, duration: 0.6, ease: "back.out(1.5)", stagger: 0.15 },
+        "<0.35",
+      );
+    intro?.addEventListener("click", () => abertura.timeScale(4), { once: true });
 
     // Hero sai de cena: o texto sobe devagar e o celular gira de leve.
     const saida = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 };
-    gsap.to(".hero-texto", { y: () => innerHeight * -0.15, autoAlpha: 0.3, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-texto", { y: () => innerHeight * -0.15, ease: "none", scrollTrigger: saida });
     gsap.to(".hero-celular .celular", { rotate: -3, scale: 1.04, ease: "none", scrollTrigger: saida });
     gsap.to(".hero-foto-a", { yPercent: -25, ease: "none", scrollTrigger: saida });
     gsap.to(".hero-foto-b", { yPercent: -45, ease: "none", scrollTrigger: saida });
 
     // Revelações soltas, em grupo e palavra por palavra.
     for (const el of $("[data-revela]")) {
-      gsap.fromTo(el, { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ...ENTRADA, scrollTrigger: { trigger: el, start: GATILHO, once: true } });
+      gsap.fromTo(
+        el,
+        { visibility: "visible", y: 32, clipPath: FECHADA },
+        { y: 0, clipPath: ABERTA, ...ENTRADA, clearProps: "clipPath", scrollTrigger: { trigger: el, start: GATILHO, once: true } },
+      );
     }
     for (const grupo of $("[data-grupo]")) {
       // Cartões abrem de baixo para cima por máscara.
       gsap.fromTo(
         $("[data-item]", grupo),
-        { y: 40, autoAlpha: 0, clipPath: "inset(100% 0% 0% 0% round 1.25rem)" },
+        { visibility: "visible", y: 40, clipPath: "inset(100% 0% 0% 0% round 1.25rem)" },
         {
           y: 0,
-          autoAlpha: 1,
           clipPath: "inset(0% 0% 0% 0% round 1.25rem)",
           duration: 1.1,
           ease: "power4.out",
