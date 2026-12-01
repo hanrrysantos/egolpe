@@ -80,7 +80,7 @@ sequenceDiagram
 - **Citações da síntese:** em texto, trechos extraídos são ampliados para a frase original; a síntese só aceita evidência presente na extração ou em um sinal e recupera a fonte completa antes de exibir. As explicações são frases fixas por categoria, sem texto livre do modelo.
 - **Motivos:** a síntese seleciona citações sustentadas pela extração ou pelos sinais; o texto mostrado é montado em código a partir dessas fontes. A frase livre do modelo não pode acrescentar um fato ao motivo exibido.
 - **Tempo:** o webhook responde 200 na hora e analisa dentro de `after()` (Next.js), para o Telegram não reenviar a atualização. `maxDuration` da rota: 60 s. Prazo do núcleo: 50 s; dos sinais: 8 s no total, cada chamada externa com 3–4 s.
-- **Modelo** vem de `MODELO_CLAUDE` (padrão `claude-haiku-5-5`) ou de `OpcoesAnalise.modelo` (avaliação).
+- **Modelo** vem de `MODELO_CLAUDE` (padrão `claude-sonnet-5-5`) ou de `OpcoesAnalise.modelo` (avaliação).
 - **Injeção de dependências:** `analisarDetalhado(entrada, { etapas, cliente, fetch, agora })` permite testar sem rede e permite à avaliação ver extração e evidências.
 
 ## Funções públicas
