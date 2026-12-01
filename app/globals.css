@@ -1,20 +1,19 @@
-/* ---------- Tokens (tema claro fixo) ---------- */
+/* ---------- Tokens: paleta sóbria, um acento só (vermelho do golpe) ---------- */
 :root {
-  --papel: #fbf8f2;
-  --papel-2: #f3eee4;
-  --tinta: #15171b;
-  --grafite: #575c66;
-  --linha: #e6dfd2;
-  --golpe: #e5484d;
-  --suspeito: #b7791f;
-  --seguro: #1e9e5a;
+  --papel: #f4f1ea;
+  --papel-2: #ebe6da;
+  --tinta: #0e1116;
+  --grafite: #555a64;
+  --linha: #dcd6c9;
+  --golpe: #c42e1b;
+  --suspeito: #b77f00;
+  --seguro: #1e8a5a;
   --acao: #2aabee;
-  --acao-texto: #062033;
-  --sol: #ffd54f;
-  --menta: #dcf3e5;
-  --ceu: #dcefff;
-  --pessego: #ffe7d3;
-  --lavanda: #ebe5ff;
+  --acao-texto: #06202e;
+  --escuro: #0e1116;
+  --escuro-2: #181c23;
+  --escuro-texto: #f4f1ea;
+  --escuro-suave: #a9aeb8;
 
   --raio: 1.25rem;
   --largura: 86rem;
@@ -22,6 +21,22 @@
   --texto: "General Sans", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #111418;
+    --papel-2: #191d23;
+    --tinta: #f1eee7;
+    --grafite: #aeb3bc;
+    --linha: #2b3038;
+    --golpe: #ff7a66;
+    --suspeito: #f2bf4a;
+    --seguro: #4fd39a;
+    --escuro: #07090c;
+    --escuro-2: #12161c;
+    color-scheme: dark;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -171,7 +186,7 @@ a {
 }
 
 .botao-claro:hover {
-  background: #33363d;
+  background: var(--grafite);
 }
 
 .icone {
@@ -247,7 +262,7 @@ a {
   padding: 0.3rem;
   border: 1px solid var(--linha);
   border-radius: 999px;
-  background: color-mix(in srgb, #fff 80%, transparent);
+  background: color-mix(in srgb, var(--papel-2) 85%, transparent);
   backdrop-filter: blur(14px);
   font-size: 0.95rem;
 }
@@ -264,7 +279,7 @@ a {
 
 .menu nav a:hover {
   color: var(--tinta);
-  background: var(--papel-2);
+  background: var(--papel);
 }
 
 .menu .botao-pequeno {
@@ -346,7 +361,6 @@ a {
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--linha);
   border-radius: 999px;
-  background: #fff;
   font: 500 0.8rem/1.4 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -389,36 +403,35 @@ a {
   margin: 2rem 0 0;
 }
 
-/* Sol amarelo atrás do celular, para dar calor ao hero. */
+/* Colagem: duas fotos inclinadas em volta do celular dão contraste à interface. */
 .hero-celular {
   position: relative;
-  isolation: isolate;
   text-align: left;
 }
 
-.hero-celular::before {
-  content: "";
+.hero-celular .hero-foto {
   position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 42%;
-  width: 165%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--sol);
-  translate: -50% -50%;
+  width: 16rem;
+  box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.55);
 }
 
-.hero-celular::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -38%;
-  top: 8%;
-  width: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--seguro);
+.hero-foto-a {
+  right: calc(100% + 3rem);
+  top: 14%;
+  rotate: -5deg;
+}
+
+.hero-foto-b {
+  left: calc(100% + 3rem);
+  top: 2%;
+  width: 14.5rem;
+  rotate: 4deg;
+}
+
+@media (max-width: 1100px) {
+  .hero-foto {
+    display: none;
+  }
 }
 
 /* ---------- Celular realista ---------- */
@@ -743,8 +756,8 @@ a {
 /* ---------- Faixa com um único dado ---------- */
 .dado {
   padding-block: 2.5rem;
-  background: var(--tinta);
-  color: var(--papel);
+  background: var(--escuro);
+  color: var(--escuro-texto);
 }
 
 .dado-linha {
@@ -756,7 +769,7 @@ a {
 
 .dado strong {
   font: 400 clamp(3rem, 2rem + 4vw, 5.5rem) / 1 var(--titulo);
-  color: var(--sol);
+  color: #ff7a66;
   white-space: nowrap;
 }
 
@@ -879,9 +892,9 @@ a {
   flex-direction: column;
   overflow: hidden;
   padding: 0 1.25rem 1.4rem;
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
-  background: #fff;
-  box-shadow: 0 1px 0 var(--linha), 0 20px 40px -30px rgb(21 23 27 / 0.35);
+  background: var(--papel-2);
 }
 
 .golpe-foto {
@@ -901,9 +914,9 @@ a {
   align-self: flex-start;
   margin-bottom: 0.6rem;
   padding: 0.2rem 0.7rem;
+  border: 1px solid var(--linha);
   border-radius: 999px;
-  background: var(--menta);
-  color: #0f5c34;
+  color: var(--grafite);
   font: 500 0.72rem/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -954,20 +967,19 @@ a {
   justify-content: flex-end;
 }
 
-.confianca li:nth-child(1) {
-  background: var(--menta);
+.confianca li {
+  border: 1px solid var(--linha);
+  background: var(--papel-2);
 }
 
-.confianca li:nth-child(2) {
-  background: var(--sol);
+.confianca li:first-child {
+  border-color: var(--escuro);
+  background: var(--escuro);
+  color: var(--escuro-texto);
 }
 
-.confianca li:nth-child(3) {
-  background: var(--ceu);
-}
-
-.confianca li:nth-child(4) {
-  background: var(--pessego);
+.confianca li:first-child p {
+  color: var(--escuro-suave);
 }
 
 .confianca h3 {
@@ -977,7 +989,7 @@ a {
 
 .confianca p {
   margin: 0;
-  color: #3a3e45;
+  color: var(--grafite);
 }
 
 @media (max-width: 1100px) {
@@ -1042,12 +1054,41 @@ a {
 
 /* ---------- Chamada final ---------- */
 .final {
-  background: var(--sol);
+  position: relative;
+  overflow: hidden;
+  background: var(--escuro);
+  color: var(--escuro-texto);
+}
+
+.final > .largura {
+  position: relative;
+}
+
+.final-fundo {
+  position: absolute;
+  inset: 0;
+}
+
+.final-fundo-camada {
+  position: absolute;
+  inset: -8% 0;
+}
+
+.final-fundo img {
+  object-fit: cover;
+  color: transparent;
+}
+
+.final-fundo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(7 9 12 / 0.55), rgb(7 9 12 / 0.85));
 }
 
 .final .nota {
   margin-top: 1.5rem;
-  color: #3a3e45;
+  color: var(--escuro-suave);
 }
 
 /* ---------- Rodapé ---------- */
@@ -1108,7 +1149,7 @@ a {
 }
 
 /* ---------- Estado inicial das animações (só com JS e sem "reduzir movimento") ---------- */
-html.has-motion :is([data-hero-item], .hero-celular [data-bolha], [data-revela], [data-item], .hero-celular .celular) {
+html.has-motion :is([data-hero-item], .hero-celular [data-bolha], [data-revela], [data-item], .hero-celular .celular, .hero-foto) {
   visibility: hidden;
 }
 

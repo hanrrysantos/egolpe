@@ -44,12 +44,15 @@ export function Movimento() {
       .fromTo("[data-linhas] .linha", { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 })
       .fromTo("[data-hero-item]", { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06 }, 0.2)
       .fromTo(".hero-celular .celular", { y: 60, autoAlpha: 0, rotate: 4 }, { y: 0, autoAlpha: 1, rotate: 0, duration: 1.2 }, 0.3)
+      .fromTo(".hero-foto", { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 }, 0.5)
       .fromTo(".hero-celular [data-bolha]", { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.15 }, 0.7);
 
     // Hero sai de cena: o texto sobe devagar e o celular gira de leve.
     const saida = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 };
     gsap.to(".hero-texto", { y: () => innerHeight * -0.15, autoAlpha: 0.3, ease: "none", scrollTrigger: saida });
     gsap.to(".hero-celular .celular", { rotate: -3, scale: 1.04, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-foto-a", { yPercent: -25, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-foto-b", { yPercent: -45, ease: "none", scrollTrigger: saida });
 
     // Revelações soltas, em grupo e palavra por palavra.
     for (const el of $("[data-revela]")) {

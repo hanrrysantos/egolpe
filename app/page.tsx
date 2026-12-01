@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment } from "react";
 import { Balao, Celular, Veredito } from "./_landing/Celular";
 import { Compartilhar } from "./_landing/Compartilhar";
@@ -106,6 +107,8 @@ export default function Home() {
             </div>
 
             <div className="hero-celular" data-profundidade="0.03">
+              <Foto src="/fotos/hero-a.jpg" alt="" formato="4x5" className="hero-foto hero-foto-a" revela={false} sizes="16rem" />
+              <Foto src="/fotos/hero-b.jpg" alt="" formato="4x5" className="hero-foto hero-foto-b" revela={false} sizes="15rem" />
               <Celular>
                 <span className="data-chip" data-bolha>
                   Hoje
@@ -267,6 +270,11 @@ export default function Home() {
 
         {/* 6. Chamada final */}
         <section className="secao final" aria-labelledby="final">
+          <div className="final-fundo" aria-hidden="true">
+            <div className="final-fundo-camada" data-foto-camada>
+              <Image src="/fotos/final.jpg" alt="" fill sizes="100vw" />
+            </div>
+          </div>
           <div className="largura">
             <h2 id="final" className="titulo-enorme" data-palavras>
               <Palavras texto="Na dúvida, pergunte antes de pagar." />
