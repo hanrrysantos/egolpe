@@ -10,7 +10,7 @@ Guia para agentes de código (e pessoas) que trabalham neste repositório. Leia 
 
 - Esqueleto em TypeScript com os tipos compartilhados em `src/nucleo/tipos.ts`. Contratos, fluxo e divisão de arquivos por frente: [`docs/modelagem.md`](docs/modelagem.md).
 - Decidido: canal Telegram (Bot API) e uma landing page estática que leva ao bot.
-- Modelo multimodal: candidatos Claude Haiku 5.5 (`claude-haiku-5-5`) e Claude Sonnet 5.5 (`claude-sonnet-5-5`); o vencedor sai do conjunto de avaliação.
+- Modelo multimodal: **Claude Sonnet 5.5** (`claude-sonnet-5-5`), escolhido no conjunto de avaliação por acertar muito mais mensagens legítimas com o mesmo acerto em golpes. É o padrão do código e o modelo em produção. O Claude Haiku 5.5 (`claude-haiku-5-5`) continua selecionável via `MODELO_CLAUDE`. Trocar o modelo exige medir contra o conjunto de avaliação.
 - **Áudio está fora do MVP.** Se o usuário mandar áudio, o bot responde que por enquanto só entende texto e print. Não implemente transcrição sem combinar com a equipe.
 - Stack: **TypeScript + Next.js** num projeto só (landing page e webhook do Telegram), hospedado na **Vercel** (plano gratuito), com **Upstash Redis** para o limite de análises por usuário.
 - Consulta de domínios: **RDAP** via HTTP (Registro.br para `.br`, bootstrap da IANA para as demais). Não use WHOIS (porta 43). Se o RDAP não responder ou não trouxer a data de criação, o sinal fica sem resultado: não conclua nada a partir dele.
