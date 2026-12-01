@@ -16,7 +16,7 @@ import type {
   Veredito,
 } from "./tipos";
 
-export const MODELO_PADRAO: ModeloClaude = "claude-haiku-5-5";
+export const MODELO_PADRAO: ModeloClaude = "claude-sonnet-5-5";
 
 export interface OpcoesAnalise {
   modelo?: ModeloClaude;

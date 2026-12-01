@@ -149,7 +149,7 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 | Animação da landing | GSAP (ScrollTrigger, `@gsap/react`) + Lenis (rolagem suave); desligada com "reduzir movimento" | ✅ Decidido |
 | Linguagem | TypeScript | ✅ Decidido |
 | Backend e site | Next.js (landing page + webhook do Telegram) | ✅ Decidido |
-| Modelo multimodal | Claude Haiku 5.5 vs. Claude Sonnet 5.5, comparados no conjunto de avaliação | ✅ Candidatos definidos |
+| Modelo multimodal | Claude Sonnet 5.5 em produção, escolhido no conjunto de avaliação (Claude Haiku 5.5 continua disponível via `MODELO_CLAUDE`) | ✅ Decidido |
 | Transcrição de áudio | Fora do MVP | ➡️ Próximo passo |
 | Consulta de domínios | RDAP (Registro.br para `.br`; bootstrap da IANA para as demais terminações), dispensado para domínios oficiais conferidos na base local | ✅ Decidido |
 | Listas de phishing | Google Safe Browsing (principal) + feed comunitário do OpenPhish em `dados/openphish.json` (mantido vazio no repositório; baixado via `npm run atualizar-openphish` após conferência dos termos) | ✅ Decidido _(conferir termos de uso)_ |
@@ -158,7 +158,7 @@ Telegram ──► Adaptador do canal ──► Núcleo de análise ──► Ve
 
 ## Avaliação
 
-O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints. Em 30/11/2026, após as mudanças na síntese e no prompt desta PR, o núcleo foi avaliado diretamente com os dois modelos reais, sem passar pelo Telegram:
+O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspeitas e 35 como seguras. Ainda não há prints. Em 30/11/2026, após as últimas mudanças na síntese e no prompt, o núcleo foi avaliado diretamente com os dois modelos reais, sem passar pelo Telegram:
 
 | Métrica | Claude Haiku 5.5 | Claude Sonnet 5.5 |
 |---|---:|---:|
@@ -168,7 +168,7 @@ O conjunto tem 105 mensagens sintéticas: 60 esperadas como golpe, 10 como suspe
 | Golpes marcados como seguros | 0 | 0 |
 | Falhas técnicas | 0 | 0 |
 
-O Haiku é o modelo padrão atual e mostrou excesso de respostas 🟡 para mensagens legítimas. Nos dois modelos, dois golpes foram classificados como 🟡, incluindo um SMS de falsa central. O conjunto sintético não mede o desempenho com prints ou mensagens reais. Não existe avaliação completa anterior comparável para atribuir as divergências a esta mudança de prompt. Consulte a [análise desta execução](docs/avaliacao-pr6.md).
+Os dois modelos empataram nos golpes, mas o Haiku mostrou excesso de respostas 🟡 para mensagens legítimas. Por isso, o bot em produção passou a usar o **Claude Sonnet 5.5**. Na mesma execução, o Sonnet custou cerca de US$ 0,015 por análise de texto, contra cerca de US$ 0,001 do Haiku. Nos dois modelos, dois golpes foram classificados como 🟡, incluindo um SMS de falsa central. O conjunto sintético não mede o desempenho com prints ou mensagens reais. Não existe avaliação completa anterior comparável para atribuir as divergências a esta mudança de prompt. Consulte a [análise desta execução](docs/avaliacao-pr6.md).
 
 ## Como usar
 
