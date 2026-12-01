@@ -38,32 +38,20 @@ export function Movimento() {
       onUpdate: (st) => menuY(st.direction === 1 && st.scroll() > 500 ? -100 : 0),
     });
 
-    // Hero: entra tudo de uma vez, em cascata curta (cerca de 1,5 s), e para. Nada fica em loop.
+    // Hero: entra tudo em cascata curta e para. Nada fica em loop.
     gsap
       .timeline({ defaults: ENTRADA, delay: 0.1 })
       .fromTo("[data-linhas] .linha", { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 })
       .fromTo("[data-hero-item]", { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06 }, 0.2)
-      .fromTo(".hero-celular .celular", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0.3)
-      .fromTo(".hero-foto", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 }, 0.45)
-      .fromTo("[data-bolha]", { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.1 }, 0.5)
-      .fromTo("[data-hero-veredito]", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.7);
+      .fromTo(".hero-celular .celular", { y: 60, autoAlpha: 0, rotate: 4 }, { y: 0, autoAlpha: 1, rotate: 0, duration: 1.2 }, 0.3)
+      .fromTo(".hero-celular [data-bolha]", { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.15 }, 0.7);
 
-    // Hero sai de cena em camadas: texto sobe devagar, veredito sobe mais rápido, celular cresce de leve.
+    // Hero sai de cena: o texto sobe devagar e o celular gira de leve.
     const saida = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 };
-    gsap.to(".hero-texto", { y: () => innerHeight * -0.18, autoAlpha: 0.25, ease: "none", scrollTrigger: saida });
-    gsap.to("[data-hero-veredito]", { yPercent: -45, ease: "none", scrollTrigger: saida });
-    gsap.to(".hero-celular .celular", { scale: 1.05, ease: "none", scrollTrigger: saida });
-    gsap.to(".hero-foto-a", { yPercent: -25, ease: "none", scrollTrigger: saida });
-    gsap.to(".hero-foto-b", { yPercent: -45, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-texto", { y: () => innerHeight * -0.15, autoAlpha: 0.3, ease: "none", scrollTrigger: saida });
+    gsap.to(".hero-celular .celular", { rotate: -3, scale: 1.04, ease: "none", scrollTrigger: saida });
 
-    // Faixa da pressa: começa recolhida, com cantos, e abre até a borda da tela.
-    gsap.fromTo(
-      ".foto-sangra",
-      { clipPath: "inset(0% 9% 0% 9% round 24px)" },
-      { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: "[data-sangra]", start: "top bottom", end: "top 15%", scrub: 1 } },
-    );
-
-    // Revelações soltas e em grupo.
+    // Revelações soltas, em grupo e palavra por palavra.
     for (const el of $("[data-revela]")) {
       gsap.fromTo(el, { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ...ENTRADA, scrollTrigger: { trigger: el, start: GATILHO, once: true } });
     }
@@ -100,48 +88,13 @@ export function Movimento() {
         { clipPath: "inset(0% 0% 0% 0% round 1.25rem)", duration: 1.2, ease: "power4.out", clearProps: "clipPath", scrollTrigger: { trigger: foto, start: GATILHO, once: true } },
       );
     }
-    for (const camada of $("[data-foto-camada], [data-fundo-camada]")) {
+    for (const camada of $("[data-foto-camada]")) {
       gsap.fromTo(
         camada,
         { yPercent: -6 },
         { yPercent: 6, ease: "none", scrollTrigger: { trigger: camada.parentElement, start: "top bottom", end: "bottom top", scrub: 1.2 } },
       );
     }
-
-    // Contadores sobem até o valor final, uma vez.
-    for (const el of $("[data-contador]")) {
-      const { contador, casas, prefixo, sufixo } = el.dataset;
-      const fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: Number(casas), maximumFractionDigits: Number(casas) });
-      const n = { v: 0 };
-      el.textContent = `${prefixo}${fmt.format(0)}${sufixo}`;
-      gsap.to(n, {
-        v: Number(contador),
-        duration: 1.8,
-        ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        onUpdate: () => {
-          el.textContent = `${prefixo}${fmt.format(n.v)}${sufixo}`;
-        },
-      });
-    }
-
-    // Faixa de frases de urgência anda com a rolagem.
-    gsap.fromTo(
-      "[data-faixa]",
-      { xPercent: 0 },
-      { xPercent: -35, ease: "none", scrollTrigger: { trigger: ".pressa", start: "top bottom", end: "bottom top", scrub: 1.2 } },
-    );
-
-    // Faixa entorta com a velocidade da rolagem (Lenis), e volta ao parar.
-    const entorta = gsap.quickTo("[data-faixa]", "skewX", { duration: 0.5, ease: "power3.out" });
-    lenis.on("scroll", ({ velocity }: { velocity: number }) => entorta(gsap.utils.clamp(-10, 10, velocity * -0.35)));
-
-    // Número gigante desliza de leve na horizontal.
-    gsap.fromTo(
-      ".numeros li:first-child .numero",
-      { xPercent: 6 },
-      { xPercent: -6, ease: "none", scrollTrigger: { trigger: ".numeros", start: "top bottom", end: "bottom top", scrub: 1.2 } },
-    );
 
     // Chamada final cresce ao entrar.
     gsap.fromTo(
@@ -155,13 +108,6 @@ export function Movimento() {
       "[data-marca-rodape] .letra",
       { y: 0, yPercent: 105 },
       { yPercent: 0, ease: "none", stagger: 0.08, scrollTrigger: { trigger: ".rodape", start: "top bottom", end: "bottom bottom", scrub: 1 } },
-    );
-
-    // Tabela: linhas em sequência.
-    gsap.fromTo(
-      "[data-tabela] tbody tr",
-      { autoAlpha: 0 },
-      { autoAlpha: 1, duration: 0.7, stagger: 0.1, scrollTrigger: { trigger: "[data-tabela]", start: GATILHO, once: true } },
     );
 
     const mm = gsap.matchMedia();
@@ -181,28 +127,13 @@ export function Movimento() {
           onEnterBack: () => mostrar(i),
         });
       }
-
-      // Capô: cada sinal acende a parte da mensagem que ele confere.
-      for (const sinal of $("[data-sinal]")) {
-        const alvo = sinal.dataset.sinal ? document.querySelector(`[data-marca="${sinal.dataset.sinal}"]`) : null;
-        ScrollTrigger.create({
-          trigger: sinal,
-          start: "top 65%",
-          end: "bottom 35%",
-          toggleClass: "em-foco",
-          onEnter: () => alvo?.classList.add("acesa"),
-          onLeaveBack: () => alvo?.classList.remove("acesa"),
-        });
-      }
-      return () => {
-        telas.forEach((t) => t.classList.remove("ativa"));
-        document.querySelectorAll(".acesa").forEach((m) => m.classList.remove("acesa"));
-      };
+      return () => telas.forEach((t) => t.classList.remove("ativa"));
     });
 
     mm.add("(min-width: 1024px) and (pointer: fine)", () => {
       const ouvintes = new AbortController();
       const { signal } = ouvintes;
+
       // Celular do hero acompanha o mouse de leve.
       const camada = document.querySelector<HTMLElement>("[data-profundidade]");
       const secao = document.querySelector<HTMLElement>("[data-mouse]");
@@ -210,15 +141,16 @@ export function Movimento() {
         const prof = Number(camada.dataset.profundidade);
         const xTo = gsap.quickTo(camada, "x", { duration: 0.8, ease: "power3.out" });
         const yTo = gsap.quickTo(camada, "y", { duration: 0.8, ease: "power3.out" });
-        secao.addEventListener("pointermove", (e) => {
-          const r = secao.getBoundingClientRect();
-          xTo((e.clientX - r.left - r.width / 2) * prof);
-          yTo((e.clientY - r.top - r.height / 2) * prof);
-        }, { signal });
-        secao.addEventListener("pointerleave", () => {
-          xTo(0);
-          yTo(0);
-        }, { signal });
+        secao.addEventListener(
+          "pointermove",
+          (e) => {
+            const r = secao.getBoundingClientRect();
+            xTo((e.clientX - r.left - r.width / 2) * prof);
+            yTo((e.clientY - r.top - r.height / 2) * prof);
+          },
+          { signal },
+        );
+        secao.addEventListener("pointerleave", () => (xTo(0), yTo(0)), { signal });
       }
 
       // Cartões de golpe inclinam de leve na direção do mouse (até 4 graus).
@@ -227,32 +159,33 @@ export function Movimento() {
         const rx = gsap.quickTo(cartao, "rotationX", { duration: 0.5, ease: "power3.out" });
         const ry = gsap.quickTo(cartao, "rotationY", { duration: 0.5, ease: "power3.out" });
         const sobe = gsap.quickTo(cartao, "y", { duration: 0.5, ease: "power3.out" });
-        cartao.addEventListener("pointermove", (e) => {
-          const r = cartao.getBoundingClientRect();
-          ry(((e.clientX - r.left) / r.width - 0.5) * 8);
-          rx(((e.clientY - r.top) / r.height - 0.5) * -8);
-          sobe(-4);
-        }, { signal });
-        cartao.addEventListener("pointerleave", () => {
-          rx(0);
-          ry(0);
-          sobe(0);
-        }, { signal });
+        cartao.addEventListener(
+          "pointermove",
+          (e) => {
+            const r = cartao.getBoundingClientRect();
+            ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+            rx(((e.clientY - r.top) / r.height - 0.5) * -8);
+            sobe(-4);
+          },
+          { signal },
+        );
+        cartao.addEventListener("pointerleave", () => (rx(0), ry(0), sobe(0)), { signal });
       }
 
       // Botão magnético: só desloca, sem crescer.
       for (const botao of $("[data-magnetico]")) {
         const xTo = gsap.quickTo(botao, "x", { duration: 0.45, ease: "power3.out" });
         const yTo = gsap.quickTo(botao, "y", { duration: 0.45, ease: "power3.out" });
-        botao.addEventListener("pointermove", (e) => {
-          const r = botao.getBoundingClientRect();
-          xTo((e.clientX - r.left - r.width / 2) * 0.25);
-          yTo((e.clientY - r.top - r.height / 2) * 0.25);
-        }, { signal });
-        botao.addEventListener("pointerleave", () => {
-          xTo(0);
-          yTo(0);
-        }, { signal });
+        botao.addEventListener(
+          "pointermove",
+          (e) => {
+            const r = botao.getBoundingClientRect();
+            xTo((e.clientX - r.left - r.width / 2) * 0.25);
+            yTo((e.clientY - r.top - r.height / 2) * 0.25);
+          },
+          { signal },
+        );
+        botao.addEventListener("pointerleave", () => (xTo(0), yTo(0)), { signal });
       }
       return () => ouvintes.abort();
     });
