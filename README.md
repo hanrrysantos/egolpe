@@ -8,7 +8,7 @@ Bot no Telegram que analisa mensagens, prints e links suspeitos e diz, em lingua
 
 - **Bot:** [@EGolpeBot](https://t.me/EGolpeBot)
 - **Site:** [egolpe.vercel.app](https://egolpe.vercel.app)
-- **Vídeo de demonstração:** [pasta no Google Drive](https://drive.google.com/drive/folders/1G__1zhPnVIKh16xn61zhm2xJBPLuss4w)
+- **Vídeo de demonstração:** [assistir no Google Drive](https://drive.google.com/file/d/195sVmMuty_iBjAYV0Tm_5SfJHfPqmI_c/view)
 
 ## O problema
 
